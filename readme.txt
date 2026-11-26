@@ -162,6 +162,12 @@ Adds support for High-Performance Order Storage. Existing orders are updated aut
 
 For release notes of earlier versions, see the [releases on GitHub](https://github.com/buckaroo-it/WooCommerce/releases).
 
+= 4.11.1 =
+
+Bug fixes
+
+BTI-2220 PayPal was not shown in the checkout when the PayPal Merchant ID was empty; the Merchant ID is now only required for PayPal Express in live mode
+
 = 4.11.0 =
 
 Improvements & new features
