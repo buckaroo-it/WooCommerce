@@ -225,8 +225,9 @@ class MigrateOrderMetaToHpos implements Migration
         }
 
         $changed = false;
+        $postMeta = self::readBuckarooPostMeta($orderId);
 
-        foreach (self::readBuckarooPostMeta($orderId) as $key => $values) {
+        foreach ($postMeta as $key => $values) {
             if (! in_array($key, self::MULTI_ROW_META_KEYS, true)) {
                 // Never overwrite, which also makes a rerun a no-op.
                 if ($order->meta_exists($key)) {
@@ -276,11 +277,24 @@ class MigrateOrderMetaToHpos implements Migration
             return false;
         };
 
+        // Without the full save, WooCommerce with posts sync on mirrors each added row
+        // to post meta. Every value added here was read from post meta, so mirroring
+        // it would store it twice.
+        $skipPostMetaMirror = function ($check, $objectId, $metaKey) use ($orderId, $postMeta) {
+            if ((int) $objectId === $orderId && array_key_exists($metaKey, $postMeta)) {
+                return true;
+            }
+
+            return $check;
+        };
+
         add_filter('woocommerce_orders_table_datastore_should_save_after_meta_change', $skipFullSave, PHP_INT_MAX);
+        add_filter('add_post_metadata', $skipPostMetaMirror, PHP_INT_MAX, 3);
 
         try {
             $order->save_meta_data();
         } finally {
+            remove_filter('add_post_metadata', $skipPostMetaMirror, PHP_INT_MAX);
             remove_filter('woocommerce_orders_table_datastore_should_save_after_meta_change', $skipFullSave, PHP_INT_MAX);
         }
     }
