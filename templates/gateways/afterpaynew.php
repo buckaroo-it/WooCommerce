@@ -20,8 +20,7 @@ defined('ABSPATH') || exit;
 // set customer phone
 $customer_phone = $this->getScalarCheckoutField('billing_phone');
 
-$country = $this->getScalarCheckoutField('billing_country');
-$country = ! empty($country) ? $country : $this->country;
+$country = $this->getCheckoutCountry();
 
 ?>
 
