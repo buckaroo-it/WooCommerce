@@ -1096,7 +1096,7 @@ $this->assertSame($expectedTotal, $order->get_total());
             'billing_address_1' => '1 Market St',
             'billing_city' => 'San Francisco',
             'billing_postcode' => '94105',
-            'billing_country' => 'NL',
+            'billing_country' => 'US',
             'billing_state' => 'CA',
             'billing_email' => 'jane@example.com',
             'shipping_first_name' => 'Ben',
@@ -1135,6 +1135,52 @@ $this->assertSame($expectedTotal, $order->get_total());
         $this->assertSame('US', $order->get_billing_country());
         $this->assertSame('NY', $order->get_billing_state());
         $this->assertSame('20 W 34th St', $order->get_billing_address_1());
+    }
+
+    public function test_paypal_express_push_sets_the_billing_address_in_the_ship_to_country(): void
+    {
+        $order = $this->createOrderWithAddress();
+        // A Dutch customer ships to the US: the order has a Dutch billing address and the US ship-to location.
+        $order->set_props([
+            'billing_country' => 'NL',
+            'billing_state' => '',
+            'shipping_country' => 'US',
+            'shipping_state' => '',
+        ]);
+        $order->save();
+
+        (new PaypalExpressUpdateOrderAddresses($order, $this->paypalPush([
+            'brq_SERVICE_paypal_payerCountry' => 'NL',
+            'brq_SERVICE_paypal_address_line_1' => '1 Market St',
+            'brq_SERVICE_paypal_admin_area_1' => 'CA',
+            'brq_SERVICE_paypal_admin_area_2' => 'San Francisco',
+            'brq_SERVICE_paypal_postal_code' => '94105',
+        ])))->update();
+
+        $order = wc_get_order($order->get_id());
+        $this->assertSame('US', $order->get_billing_country());
+        $this->assertSame('CA', $order->get_billing_state());
+        $this->assertSame('1 Market St', $order->get_billing_address_1());
+        $this->assertSame('San Francisco', $order->get_billing_city());
+    }
+
+    public function test_paypal_express_push_without_a_shipping_country_uses_the_payer_country(): void
+    {
+        $order = $this->createOrderWithAddress();
+        $order->set_props(['shipping_country' => '', 'shipping_state' => '']);
+        $order->save();
+
+        (new PaypalExpressUpdateOrderAddresses($order, $this->paypalPush([
+            'brq_SERVICE_paypal_payerCountry' => 'NL',
+            'brq_SERVICE_paypal_address_line_1' => 'Kerkstraat 42',
+            'brq_SERVICE_paypal_admin_area_2' => 'Heerenveen',
+            'brq_SERVICE_paypal_postal_code' => '8441ER',
+        ])))->update();
+
+        $order = wc_get_order($order->get_id());
+        $this->assertSame('NL', $order->get_billing_country());
+        $this->assertSame('', $order->get_billing_state());
+        $this->assertSame('Kerkstraat 42', $order->get_billing_address_1());
     }
 
     public function test_paypal_express_push_with_an_invalid_email_keeps_the_order_email(): void

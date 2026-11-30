@@ -60,11 +60,15 @@ class PaypalExpressUpdateOrderAddresses
 
     private function update_billing_address()
     {
-        $country = $this->get('payerCountry');
-        if ($country !== '' && $country !== $this->order->get_billing_country('edit')) {
-            // The order's state belongs to its old country, so the state follows the push, also when it has none.
-            $this->order->set_billing_country($country);
-            $this->order->set_billing_state($this->get('admin_area_1'));
+        // PayPal shares only the ship-to address, so the billing address is that address in the ship-to country, as at order creation.
+        // payerCountry, the PayPal account's country, is used only for an order without a shipping country.
+        if ($this->get('address_line_1') !== '') {
+            $country = $this->order->get_shipping_country('edit') ?: $this->get('payerCountry');
+            if ($country !== '' && $country !== $this->order->get_billing_country('edit')) {
+                // The order's state belongs to its old country, so the state follows the push, also when it has none.
+                $this->order->set_billing_country($country);
+                $this->order->set_billing_state($this->get('admin_area_1'));
+            }
         }
         $this->set_address('billing', self::NAME_FIELDS + self::ADDRESS_FIELDS);
         $email = $this->get('payerEmail');
