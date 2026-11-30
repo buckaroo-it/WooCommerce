@@ -1035,6 +1035,9 @@ $this->assertSame($expectedTotal, $order->get_total());
     public function test_paypal_express_json_push_fills_the_order_address_from_the_paypal_parameters(): void
     {
         $order = $this->createOrderWithAddress();
+        // Order creation sets the shipping location quoted for the PayPal ship-to address.
+        $order->set_props(['shipping_country' => 'NL', 'shipping_state' => '']);
+        $order->save();
         $push = ResponseParser::make(json_decode(
             file_get_contents(__DIR__ . '/fixtures/paypal-express-json-push.json'),
             true
@@ -1050,15 +1053,15 @@ $this->assertSame($expectedTotal, $order->get_total());
             'billing_city' => 'Amsterdam',
             'billing_postcode' => '1234 AB',
             'billing_country' => 'NL',
-            'billing_state' => 'NY',
+            'billing_state' => '',
             'billing_email' => 'jan.jansen@example.com',
-            'shipping_first_name' => 'Jan',
-            'shipping_last_name' => 'Jansen',
+            'shipping_first_name' => 'Ben',
+            'shipping_last_name' => 'Bakker',
             'shipping_address_1' => 'Teststraat 1',
             'shipping_city' => 'Amsterdam',
             'shipping_postcode' => '1234 AB',
-            'shipping_country' => 'US',
-            'shipping_state' => 'IL',
+            'shipping_country' => 'NL',
+            'shipping_state' => '',
         ], $this->savedAddress($order->get_id()));
     }
 
@@ -1096,14 +1099,42 @@ $this->assertSame($expectedTotal, $order->get_total());
             'billing_country' => 'NL',
             'billing_state' => 'CA',
             'billing_email' => 'jane@example.com',
-            'shipping_first_name' => 'Jane',
-            'shipping_last_name' => 'Doe',
+            'shipping_first_name' => 'Ben',
+            'shipping_last_name' => 'Bakker',
             'shipping_address_1' => '1 Market St',
             'shipping_city' => 'San Francisco',
             'shipping_postcode' => '94105',
             'shipping_country' => 'US',
             'shipping_state' => 'CA',
         ], $this->savedAddress($order->get_id()));
+    }
+
+    public function test_paypal_express_push_fills_a_missing_shipping_name_with_the_payer_name(): void
+    {
+        $order = $this->createOrderWithAddress();
+        $order->set_props(['shipping_first_name' => '', 'shipping_last_name' => '']);
+        $order->save();
+
+        (new PaypalExpressUpdateOrderAddresses($order, $this->paypalPush([])))->update();
+
+        $order = wc_get_order($order->get_id());
+        $this->assertSame('Jane', $order->get_shipping_first_name());
+        $this->assertSame('Doe', $order->get_shipping_last_name());
+    }
+
+    public function test_paypal_express_push_in_the_same_country_without_a_state_keeps_the_billing_state(): void
+    {
+        $order = $this->createOrderWithAddress();
+
+        (new PaypalExpressUpdateOrderAddresses($order, $this->paypalPush([
+            'brq_SERVICE_paypal_payerCountry' => 'US',
+            'brq_SERVICE_paypal_address_line_1' => '20 W 34th St',
+        ])))->update();
+
+        $order = wc_get_order($order->get_id());
+        $this->assertSame('US', $order->get_billing_country());
+        $this->assertSame('NY', $order->get_billing_state());
+        $this->assertSame('20 W 34th St', $order->get_billing_address_1());
     }
 
     public function test_paypal_express_push_with_an_invalid_email_keeps_the_order_email(): void
