@@ -1252,6 +1252,30 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
     }
 
     /**
+     * Billing country the payment fields are shown for: the checkout form's,
+     * then the order's on the order-pay page, which posts no form data, then
+     * the customer's. The order validation reads the order's country, so on
+     * order-pay the fields it asks for must follow the order too (BTI-1880).
+     */
+    protected function getCheckoutCountry(): string
+    {
+        $country = $this->getScalarCheckoutField('billing_country');
+        if ($country !== '') {
+            return $country;
+        }
+
+        $orderId = absint(get_query_var('order-pay'));
+        $order = $orderId > 0 ? wc_get_order($orderId) : null;
+        if ($order instanceof WC_Order && $order->get_billing_country() !== '') {
+            return $order->get_billing_country();
+        }
+
+        $country = $this->country ?? '';
+
+        return is_string($country) ? $country : '';
+    }
+
+    /**
      * Set order capture
      *
      * @param  int  $order_id  Order id
