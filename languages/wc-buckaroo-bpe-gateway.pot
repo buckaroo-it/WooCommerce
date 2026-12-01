@@ -854,7 +854,7 @@ msgid "Select which credit or debit card providers will be shown separately in t
 msgstr ""
 
 #. translators: %s: Comma-separated links to the settings of each card.
-#: src/Gateways/CreditCard/CreditCardGateway.php:344
+#: src/Gateways/CreditCard/CreditCardGateway.php:351
 #, php-format
 msgid "Separate cards with a different transaction mode: %s. Each card shown separately in the checkout processes payments in its own transaction mode, not the one on this page. Open a card to change it."
 msgstr ""
