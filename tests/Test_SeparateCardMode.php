@@ -77,6 +77,23 @@ class Test_SeparateCardMode extends TestCase
         $this->assertStringNotContainsString('notice-warning', $this->settingsHeader(new CreditCardGateway()));
     }
 
+    public function test_generic_settings_page_has_no_warning_for_a_card_without_a_saved_mode(): void
+    {
+        $this->saveGenericSettings('live', ['visa']);
+        update_option(self::VISA_OPTION, ['enabled' => 'yes']);
+
+        $this->assertSame('live', (new VisaGateway())->getMode());
+        $this->assertStringNotContainsString('notice-warning', $this->settingsHeader(new CreditCardGateway()));
+    }
+
+    public function test_generic_settings_page_has_no_warning_with_hosted_fields(): void
+    {
+        $this->saveGenericSettings('live', ['visa'], 'encrypt');
+        update_option(self::VISA_OPTION, ['enabled' => 'yes', 'mode' => 'test']);
+
+        $this->assertStringNotContainsString('notice-warning', $this->settingsHeader(new CreditCardGateway()));
+    }
+
     public function test_card_settings_page_has_no_warning(): void
     {
         $this->saveGenericSettings('live', ['visa']);
@@ -88,12 +105,12 @@ class Test_SeparateCardMode extends TestCase
     /**
      * @param  string[]  $separateCards
      */
-    private function saveGenericSettings(string $mode, array $separateCards): void
+    private function saveGenericSettings(string $mode, array $separateCards, string $cardMethod = 'redirect'): void
     {
         update_option(self::GENERIC_OPTION, [
             'enabled' => 'yes',
             'mode' => $mode,
-            'creditcardmethod' => 'redirect',
+            'creditcardmethod' => $cardMethod,
             'AllowedProvider' => ['visa', 'mastercard'],
             'show_in_checkout' => $separateCards,
         ]);
