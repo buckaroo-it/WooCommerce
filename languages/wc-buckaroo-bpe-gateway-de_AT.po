@@ -682,6 +682,12 @@ msgstr "Wählen Sie aus, wo Debug-Daten gespeichert werden sollen"
 msgid "Select which credit or debit card providers will be shown separately in the checkout"
 msgstr "Wählen Sie aus, welche Kredit- oder Debitkartenanbieter separat im Checkout angezeigt werden sollen"
 
+#. translators: %s: Comma-separated links to the settings of each card.
+#: src/Gateways/CreditCard/CreditCardGateway.php:351
+#, php-format
+msgid "Separate cards with a different transaction mode: %s. Each card shown separately in the checkout processes payments in its own transaction mode, not the one on this page. Open a card to change it."
+msgstr "Separate Karten mit einem anderen Transaktionsmodus: %s. Jede im Checkout separat angezeigte Karte verarbeitet Zahlungen in ihrem eigenen Transaktionsmodus, nicht in dem dieser Seite. Öffnen Sie eine Karte, um ihn zu ändern."
+
 #: src/Gateways/CreditCard/CreditCardGateway.php:345
 msgid "Select which credit or debit card providers will be visible to customer"
 msgstr "Wählen Sie aus, welche Kredit- oder Debitkartenanbieter für den Kunden sichtbar sein sollen"

@@ -533,6 +533,12 @@ msgstr ""
 msgid "Select which credit or debit card providers will be shown separately in the checkout"
 msgstr ""
 
+#. translators: %s: Comma-separated links to the settings of each card.
+#: src/Gateways/CreditCard/CreditCardGateway.php:351
+#, php-format
+msgid "Separate cards with a different transaction mode: %s. Each card shown separately in the checkout processes payments in its own transaction mode, not the one on this page. Open a card to change it."
+msgstr "Tarjetas separadas con otro modo de transacción: %s. Cada tarjeta mostrada por separado al finalizar la compra procesa los pagos en su propio modo de transacción, no en el de esta página. Abra una tarjeta para cambiarlo."
+
 #: src/Gateways/CreditCard/HostedFieldsController.php:23
 msgid "Hosted fields client keys are not provided."
 msgstr ""
