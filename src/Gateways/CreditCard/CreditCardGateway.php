@@ -275,20 +275,25 @@ class CreditCardGateway extends AbstractPaymentGateway
      */
     public function getSeparateCards(): array
     {
+        return array_values(array_filter(
+            $this->getPickedSeparateCards(),
+            fn ($card) => (self::getCardSettings($card)['enabled'] ?? 'no') === 'yes'
+        ));
+    }
+
+    /**
+     * Cards picked under "Show separate in checkout", enabled or not yet: a
+     * card picked in a save is only enabled on the next request.
+     */
+    private function getPickedSeparateCards(): array
+    {
         if ($this->id !== self::GATEWAY_ID || ! self::separateCardsAllowed()) {
             return [];
         }
 
-        $separate = $this->get_option(self::SHOW_IN_CHECKOUT_FIELD, []);
+        $picked = $this->get_option(self::SHOW_IN_CHECKOUT_FIELD, []);
 
-        if (! is_array($separate)) {
-            return [];
-        }
-
-        return array_values(array_filter(
-            $separate,
-            fn ($card) => (self::getCardSettings($card)['enabled'] ?? 'no') === 'yes'
-        ));
+        return is_array($picked) ? $picked : [];
     }
 
     /**
@@ -316,13 +321,15 @@ class CreditCardGateway extends AbstractPaymentGateway
 
     /**
      * Each card shown separately keeps its own transaction mode, so it can
-     * stay in Test after this method is set to Live (BTI-2232).
+     * stay in Test after this method is set to Live (BTI-2232). Picked cards
+     * are checked, not only enabled ones, because WooCommerce shows this
+     * page in the same request as the save that picks a card.
      */
     protected function getSettingsWarning(): string
     {
         $links = [];
 
-        foreach ($this->getSeparateCards() as $card) {
+        foreach ($this->getPickedSeparateCards() as $card) {
             $cardMode = self::getCardSettings($card)['mode'] ?? $this->getMode();
             if (($cardMode === 'test') === $this->isInTestMode()) {
                 continue;

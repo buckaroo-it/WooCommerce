@@ -68,6 +68,16 @@ class Test_SeparateCardMode extends TestCase
         $this->assertStringNotContainsString('buckaroo_creditcard_mastercard', $html);
     }
 
+    public function test_generic_settings_page_warns_about_a_card_picked_in_this_save(): void
+    {
+        // The registry enables a picked card only on the next request, but
+        // WooCommerce draws the page in the same request as the save.
+        $this->saveGenericSettings('live', ['visa']);
+        update_option(self::VISA_OPTION, ['enabled' => 'no', 'mode' => 'test']);
+
+        $this->assertStringContainsString('section=buckaroo_creditcard_visa', $this->settingsHeader(new CreditCardGateway()));
+    }
+
     public function test_generic_settings_page_has_no_warning_when_the_modes_match(): void
     {
         $this->saveGenericSettings('live', ['visa', 'mastercard']);
