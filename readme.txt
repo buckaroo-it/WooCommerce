@@ -174,6 +174,7 @@ BTI-2155 Payment methods enabled from WooCommerce > Settings > Payments showed "
 BTI-2155 Paying by card in the block checkout logged a PHP warning
 BTI-2155 Activating the plugin logged a notice that WooCommerce translations were loaded too early
 BTI-2220 PayPal was not shown in the checkout when the PayPal Merchant ID was empty; the Merchant ID is now only required for PayPal Express in live mode
+BTI-2232 Cards shown separately in the checkout (e.g. Visa) were added in Test mode even when Credit and debit card was set to Live; they now start in the same transaction mode, and the Credit and debit card settings warn when a separate card uses a different mode
 
 = 4.11.0 =
 
