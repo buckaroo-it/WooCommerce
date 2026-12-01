@@ -404,6 +404,40 @@ class Test_MigrateOrderMetaToHpos extends TestCase
     }
 
     /**
+     * With posts sync on, WooCommerce mirrors every added order meta row to post meta.
+     * The copied values came from post meta, so it must keep exactly the rows it had.
+     */
+    public function test_with_posts_sync_on_the_copy_leaves_the_post_meta_rows_unchanged()
+    {
+        $order = $this->createOrder();
+        update_post_meta($order->get_id(), '_pushallowed', 'ok');
+        update_post_meta($order->get_id(), '_refundbuckarooTXKEY222', 'ok');
+        add_post_meta($order->get_id(), '_wc_order_captures', ['id' => 'legacy-1', 'amount' => '10.00']);
+        add_post_meta($order->get_id(), 'buckaroo_capture', 'first');
+        add_post_meta($order->get_id(), 'buckaroo_capture', 'second');
+
+        update_option('woocommerce_custom_orders_table_data_sync_enabled', 'yes');
+
+        try {
+            MigrateOrderMetaToHpos::runBatch($order->get_id() - 1);
+            MigrateOrderMetaToHpos::ensureOrderMigrated($order->get_id());
+
+            $this->assertSame(['ok'], OrderMeta::get($order->get_id(), '_pushallowed', false));
+            $this->assertSame(['first', 'second'], OrderMeta::get($order->get_id(), 'buckaroo_capture', false));
+        } finally {
+            update_option('woocommerce_custom_orders_table_data_sync_enabled', 'no');
+        }
+
+        $this->assertSame(['ok'], get_post_meta($order->get_id(), '_pushallowed', false));
+        $this->assertSame(['ok'], get_post_meta($order->get_id(), '_refundbuckarooTXKEY222', false));
+        $this->assertSame(
+            [['id' => 'legacy-1', 'amount' => '10.00']],
+            get_post_meta($order->get_id(), '_wc_order_captures', false)
+        );
+        $this->assertSame(['first', 'second'], get_post_meta($order->get_id(), 'buckaroo_capture', false));
+    }
+
+    /**
      * The cursor only advances when the batch finishes, so a single unreadable order
      * must not strand every order after it.
      */
