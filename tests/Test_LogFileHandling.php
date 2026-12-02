@@ -240,14 +240,14 @@ class Test_LogFileHandling extends WP_UnitTestCase
         $newer = $this->createLogFile('-1 day');
         file_put_contents($this->directory . '/debug.log', 'OTHER-FILE');
 
-        $page = new ReportPage();
-        $items = $page->get_items(1);
+        ob_start();
+        (new ReportPage())->output_report();
+        $html = html_entity_decode((string) ob_get_clean());
 
-        $this->assertSame(2, $page->get_total_count_file());
-        $this->assertCount(2, $items);
-        $this->assertStringContainsString($newer, $items[0]['description']);
-        $this->assertStringContainsString($older, $items[1]['description']);
-        $this->assertStringContainsString('section=report&log_file=' . $newer, html_entity_decode($items[0]['description']));
+        $this->assertSame(2, substr_count($html, 'class="bk-logs-day"'));
+        $this->assertLessThan(strpos($html, 'log_file=' . $older), strpos($html, 'log_file=' . $newer));
+        $this->assertStringContainsString('section=report&log_file=' . $newer, $html);
+        $this->assertStringNotContainsString('debug.log', $html);
     }
 
     // File logging

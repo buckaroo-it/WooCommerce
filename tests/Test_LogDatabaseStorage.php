@@ -8,7 +8,7 @@ use Buckaroo\Woocommerce\Install\Migration\Versions\SetupTransactionsAndLogs;
 use Buckaroo\Woocommerce\Services\LoggerStorage;
 
 /**
- * Log entries kept in the database: Report page listing and cleanup.
+ * Log entries kept in the database: Reports page and cleanup.
  */
 class Test_LogDatabaseStorage extends WP_UnitTestCase
 {
@@ -19,6 +19,8 @@ class Test_LogDatabaseStorage extends WP_UnitTestCase
     private $originalGet;
 
     private $originalRequest;
+
+    private $originalRequestUri;
 
     /** @var string */
     private $table;
@@ -31,6 +33,7 @@ class Test_LogDatabaseStorage extends WP_UnitTestCase
         $this->originalMaster = get_option(self::MASTER_OPTION, null);
         $this->originalGet = $_GET;
         $this->originalRequest = $_REQUEST;
+        $this->originalRequestUri = $_SERVER['REQUEST_URI'] ?? null;
         $_GET = [];
         $_REQUEST = [];
 
@@ -53,6 +56,11 @@ class Test_LogDatabaseStorage extends WP_UnitTestCase
     {
         $_GET = $this->originalGet;
         $_REQUEST = $this->originalRequest;
+        if ($this->originalRequestUri === null) {
+            unset($_SERVER['REQUEST_URI']);
+        } else {
+            $_SERVER['REQUEST_URI'] = $this->originalRequestUri;
+        }
 
         if ($this->originalMaster === null) {
             delete_option(self::MASTER_OPTION);
@@ -65,69 +73,44 @@ class Test_LogDatabaseStorage extends WP_UnitTestCase
 
     // Report page
 
-    public function test_total_count_is_zero_for_an_empty_table(): void
+    public function test_overview_is_empty_without_entries(): void
     {
-        $this->assertSame(0, (new ReportPage())->get_total_count_database());
+        $this->assertStringContainsString('No logs yet', $this->overview());
     }
 
-    public function test_total_count_matches_the_stored_entries(): void
+    public function test_overview_counts_the_stored_entries_per_day(): void
     {
         $this->insertEntries(3);
 
-        $this->assertSame(3, (new ReportPage())->get_total_count_database());
+        $html = $this->overview();
+
+        $this->assertStringContainsString('3 entries', $html);
+        $this->assertStringContainsString('log_file=01-06-2026.log', html_entity_decode($html));
     }
 
-    public function test_entries_are_listed_newest_first_in_pages_of_twenty(): void
+    public function test_entries_are_listed_newest_first_in_pages_of_fifty(): void
     {
-        $this->insertEntries(45);
+        $this->insertEntries(120);
 
-        $this->assertSame($this->expectedMessages(45, 1, 20), $this->messagesOnPage(1));
-        $this->assertSame($this->expectedMessages(45, 21, 40), $this->messagesOnPage(2));
-        $this->assertSame($this->expectedMessages(45, 41, 45), $this->messagesOnPage(3));
-        $this->assertSame([], $this->messagesOnPage(4));
+        $this->assertSame($this->expectedMessages(120, 1, 50), $this->messagesOnPage(1));
+        $this->assertSame($this->expectedMessages(120, 51, 100), $this->messagesOnPage(2));
+        $this->assertSame($this->expectedMessages(120, 101, 120), $this->messagesOnPage(3));
     }
 
-    public function test_listed_entries_carry_the_stored_date_and_an_escaped_message(): void
+    public function test_listed_entries_carry_the_stored_time_and_an_escaped_message(): void
     {
         $this->insertEntry('2026-01-02 03:04:05', '<b>message</b>');
 
-        $items = $this->pageItems(1);
+        $html = $this->viewer('02-01-2026', 1);
 
-        $this->assertCount(1, $items);
-        $this->assertSame('2026-01-02 03:04:05', $items[0]['date']);
-        $this->assertSame(
-            "<code style='display:block;padding:10px;'><pre>&lt;b&gt;message&lt;/b&gt;</pre></code>",
-            $items[0]['description']
-        );
+        $this->assertStringContainsString('03:04:05', $html);
+        $this->assertStringContainsString('&lt;b&gt;message&lt;/b&gt;', $html);
+        $this->assertStringNotContainsString('<b>message</b>', $html);
     }
 
-    public function test_report_list_paginates_over_the_stored_entries(): void
+    public function test_a_day_without_entries_is_reported_as_missing(): void
     {
-        $this->insertEntries(45);
-        // WP_List_Table::get_pagenum() reads the page from $_REQUEST.
-        $_GET['paged'] = '2';
-        $_REQUEST['paged'] = '2';
-
-        $page = new ReportPage();
-        $page->prepare_items();
-
-        $this->assertSame(45, $page->get_pagination_arg('total_items'));
-        $this->assertEquals(3, $page->get_pagination_arg('total_pages'));
-        $this->assertSame(
-            $this->expectedMessages(45, 21, 40),
-            array_map(function ($item) {
-                return $this->plainMessage($item['description']);
-            }, $page->items)
-        );
-    }
-
-    public function test_report_list_is_empty_without_entries(): void
-    {
-        $page = new ReportPage();
-        $page->prepare_items();
-
-        $this->assertSame(0, $page->get_pagination_arg('total_items'));
-        $this->assertSame([], $page->items);
+        $this->assertStringContainsString('No log found for this day', $this->viewer('01-06-2026', 1));
     }
 
     // Cleanup
@@ -213,24 +196,31 @@ class Test_LogDatabaseStorage extends WP_UnitTestCase
         return $messages;
     }
 
-    private function pageItems(int $page): array
+    private function overview(): string
     {
-        $method = new ReflectionMethod(ReportPage::class, 'get_page_item_from_database');
-        $method->setAccessible(true);
+        ob_start();
+        (new ReportPage())->output_report();
 
-        return $method->invoke(new ReportPage(), $page);
+        return (string) ob_get_clean();
     }
 
+    private function viewer(string $date, int $page): string
+    {
+        $_GET['paged'] = (string) $page;
+        // paginate_links() reads the current URL
+        $_SERVER['REQUEST_URI'] = '/wp-admin/admin.php';
+        ob_start();
+        (new ReportPage())->display_log_file($date . '.log');
+
+        return (string) ob_get_clean();
+    }
+
+    /** Messages shown on a page of the 01-06-2026 viewer, in order */
     private function messagesOnPage(int $page): array
     {
-        return array_map(function ($item) {
-            return $this->plainMessage($item['description']);
-        }, $this->pageItems($page));
-    }
+        preg_match_all('#<span class="bk-log-entry__summary">([^<]*)</span>#', $this->viewer('01-06-2026', $page), $matches);
 
-    private function plainMessage(string $description): string
-    {
-        return html_entity_decode(wp_strip_all_tags($description));
+        return array_map('html_entity_decode', $matches[1]);
     }
 
     private function storedMessages(): array
