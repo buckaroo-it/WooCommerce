@@ -239,20 +239,35 @@ class CreditCardGateway extends AbstractPaymentGateway
      */
     public function getSeparateCards(): array
     {
+        return array_values(array_filter(
+            $this->getPickedSeparateCards(),
+            fn ($card) => (self::getCardSettings($card)['enabled'] ?? 'no') === 'yes'
+        ));
+    }
+
+    /**
+     * Cards picked under "Show separate in checkout", enabled or not yet: a
+     * card picked in a save is only enabled on the next request.
+     */
+    private function getPickedSeparateCards(): array
+    {
         if ($this->id !== self::GATEWAY_ID || ! self::separateCardsAllowed()) {
             return [];
         }
 
-        $separate = $this->get_option(self::SHOW_IN_CHECKOUT_FIELD, []);
+        $picked = $this->get_option(self::SHOW_IN_CHECKOUT_FIELD, []);
 
-        if (! is_array($separate)) {
-            return [];
-        }
+        return is_array($picked) ? $picked : [];
+    }
 
-        return array_values(array_filter(
-            $separate,
-            fn ($card) => (get_option('woocommerce_buckaroo_creditcard_' . $card . '_settings')['enabled'] ?? 'no') === 'yes'
-        ));
+    /**
+     * Saved settings of a card shown separately, empty when it has none.
+     */
+    private static function getCardSettings(string $card): array
+    {
+        $settings = get_option('woocommerce_' . self::GATEWAY_ID . '_' . $card . '_settings', []);
+
+        return is_array($settings) ? $settings : [];
     }
 
     /**
@@ -266,6 +281,40 @@ class CreditCardGateway extends AbstractPaymentGateway
             $this->getCardsList(),
             fn ($card) => ! in_array($card['servicename'], $separate, true)
         ));
+    }
+
+    /**
+     * Each card shown separately keeps its own transaction mode, so it can
+     * stay in Test after this method is set to Live (BTI-2232). Picked cards
+     * are checked, not only enabled ones, because WooCommerce shows this
+     * page in the same request as the save that picks a card.
+     */
+    protected function getSettingsWarning(): string
+    {
+        $links = [];
+
+        foreach ($this->getPickedSeparateCards() as $card) {
+            $cardMode = self::getCardSettings($card)['mode'] ?? $this->getMode();
+            if (($cardMode === 'test') === $this->isInTestMode()) {
+                continue;
+            }
+
+            $links[] = sprintf(
+                '<a href="%s">%s</a>',
+                esc_url(admin_url('admin.php?page=wc-settings&tab=checkout&section=' . self::GATEWAY_ID . '_' . $card)),
+                esc_html($this->getAllCards()[$card] ?? $card)
+            );
+        }
+
+        if ($links === []) {
+            return '';
+        }
+
+        return sprintf(
+            /* translators: %s: Comma-separated links to the settings of each card. */
+            esc_html__('Separate cards with a different transaction mode: %s. Each card shown separately in the checkout processes payments in its own transaction mode, not the one on this page. Open a card to change it.', 'wc-buckaroo-bpe-gateway'),
+            implode(', ', $links)
+        );
     }
 
     private function allCardsShownSeparately(): bool

@@ -762,6 +762,20 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
             $message = esc_html__('This payment method is not supported for the selected currency ', 'wc-buckaroo-bpe-gateway') . '(' . esc_html(get_woocommerce_currency()) . ')';
             printf('<div class="error notice"><p>%s</p></div>', $message);
         }
+
+        $warning = $this->getSettingsWarning();
+        if ($warning !== '') {
+            echo '<div class="notice notice-warning inline"><p>' . wp_kses($warning, ['a' => ['href' => []]]) . '</p></div>';
+        }
+    }
+
+    /**
+     * Warning shown at the top of this method's settings page, as HTML that
+     * may contain links. Empty when there is none.
+     */
+    protected function getSettingsWarning(): string
+    {
+        return '';
     }
 
     /**
