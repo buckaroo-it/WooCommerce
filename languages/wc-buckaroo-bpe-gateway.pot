@@ -417,6 +417,12 @@ msgstr ""
 msgid "%s is required to enable this payment method in the selected transaction mode."
 msgstr ""
 
+#. translators: %s: Name of the required setting.
+#: src/Gateways/Paypal/PaypalGateway.php:310
+#, php-format
+msgid "%s is required to show the PayPal Express buttons in the selected transaction mode."
+msgstr ""
+
 #: src/Gateways/AbstractPaymentGateway.php:699
 msgid "Not configured"
 msgstr ""
@@ -768,6 +774,12 @@ msgstr ""
 
 #: src/Gateways/CreditCard/CreditCardGateway.php:352
 msgid "Select which credit or debit card providers will be shown separately in the checkout"
+msgstr ""
+
+#. translators: %s: Comma-separated links to the settings of each card.
+#: src/Gateways/CreditCard/CreditCardGateway.php:315
+#, php-format
+msgid "Separate cards with a different transaction mode: %s. Each card shown separately in the checkout processes payments in its own transaction mode, not the one on this page. Open a card to change it."
 msgstr ""
 
 #: src/Gateways/CreditCard/HostedFieldsController.php:23
@@ -1251,7 +1263,7 @@ msgid "Merchant ID"
 msgstr ""
 
 #: src/Gateways/Paypal/PaypalGateway.php:122
-msgid "Found in PayPal → <a href=\"https://www.paypal.com/businessmanage/account/aboutBusiness\" target=\"_blank\" rel=\"noopener\">Business information</a>. Required for live payments."
+msgid "Found in PayPal → <a href=\"https://www.paypal.com/businessmanage/account/aboutBusiness\" target=\"_blank\" rel=\"noopener\">Business information</a>. Required for PayPal Express in live mode."
 msgstr ""
 
 #: src/Gateways/Paypal/PaypalGateway.php:127

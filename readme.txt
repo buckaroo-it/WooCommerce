@@ -3,7 +3,7 @@ Contributors: buckaroosupport
 Tags: payment gateway, payments, ideal, klarna, checkout
 Requires at least: 5.3.18
 Tested up to: 7.1
-Stable tag: 4.11.0
+Stable tag: 4.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,9 @@ Technical questions about the plugin: [support@buckaroo.nl](mailto:support@bucka
 
 == Upgrade Notice ==
 
+= 4.11.1 =
+Fixes PayPal not being shown in the checkout when the PayPal Merchant ID was empty. The Merchant ID is now only required for PayPal Express in live mode. Cards shown separately in the checkout now start in the same transaction mode as Credit and debit card instead of Test mode.
+
 = 4.11.0 =
 Payment fees can now combine a fixed amount and a percentage, Klarna (MoR) authorized orders move to "Processing" instead of "On hold" and support currencies other than EUR, and the express payment settings have been standardised. Includes security fixes for payment replies, pushes and the plugin log, and support for WooCommerce 11.2.0.
 
@@ -161,6 +164,13 @@ Adds support for High-Performance Order Storage. Existing orders are updated aut
 == Changelog ==
 
 For release notes of earlier versions, see the [releases on GitHub](https://github.com/buckaroo-it/WooCommerce/releases).
+
+= 4.11.1 =
+
+Bug fixes
+
+BTI-2220 PayPal was not shown in the checkout when the PayPal Merchant ID was empty; the Merchant ID is now only required for PayPal Express in live mode
+BTI-2232 Cards shown separately in the checkout (e.g. Visa) were added in Test mode even when Credit and debit card was set to Live; they now start in the same transaction mode, and the Credit and debit card settings warn when a separate card uses a different mode
 
 = 4.11.0 =
 

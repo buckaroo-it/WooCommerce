@@ -16,7 +16,7 @@ class Plugin
      *
      * @var string
      */
-    public const VERSION = '4.11.0';
+    public const VERSION = '4.11.1';
 
     /**
      * Instance of PaymentGatewayRegistry.

@@ -51,6 +51,10 @@ class SingleCreditCardGateway extends CreditCardGateway
 
     /**
      * Add fields to the form_fields() array, specific to this page.
+     *
+     * A card added through "Show separate in checkout" is saved with these
+     * defaults, so it starts in the transaction mode of the main card
+     * gateway (BTI-2232). A mode saved on the card wins.
      */
     public function init_form_fields()
     {
@@ -59,6 +63,9 @@ class SingleCreditCardGateway extends CreditCardGateway
             $this->form_fields['AllowedProvider'],
             $this->form_fields[self::SHOW_IN_CHECKOUT_FIELD]
         );
+
+        $mainSettings = get_option('woocommerce_' . self::GATEWAY_ID . '_settings', []);
+        $this->form_fields['mode']['default'] = ($mainSettings['mode'] ?? '') === 'live' ? 'live' : 'test';
     }
 
     /**@inheritDoc */

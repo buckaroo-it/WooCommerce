@@ -682,6 +682,12 @@ msgstr "Sélectionnez où stocker les données de débogage"
 msgid "Select which credit or debit card providers will be shown separately in the checkout"
 msgstr "Sélectionnez quels fournisseurs de cartes de crédit ou de débit seront affichés séparément lors du paiement"
 
+#. translators: %s: Comma-separated links to the settings of each card.
+#: src/Gateways/CreditCard/CreditCardGateway.php:315
+#, php-format
+msgid "Separate cards with a different transaction mode: %s. Each card shown separately in the checkout processes payments in its own transaction mode, not the one on this page. Open a card to change it."
+msgstr "Cartes séparées avec un autre mode de transaction : %s. Chaque carte affichée séparément lors du paiement traite les paiements dans son propre mode de transaction, et non dans celui de cette page. Ouvrez une carte pour le modifier."
+
 #: src/Gateways/CreditCard/CreditCardGateway.php:345
 msgid "Select which credit or debit card providers will be visible to customer"
 msgstr "Sélectionnez quels fournisseurs de cartes de crédit ou de débit seront visibles par le client"
@@ -1435,8 +1441,8 @@ msgid "Your Google Merchant ID, found in the <a href=\"https://pay.google.com/bu
 msgstr "Votre Google Merchant ID, disponible dans la <a href=\"https://pay.google.com/business/console\" target=\"_blank\" rel=\"noopener\">Google Pay & Wallet Console</a> (par ex. BCR2DN4T...). Requis pour les paiements live."
 
 #: src/Gateways/Paypal/PaypalGateway.php:122
-msgid "Found in PayPal → <a href=\"https://www.paypal.com/businessmanage/account/aboutBusiness\" target=\"_blank\" rel=\"noopener\">Business information</a>. Required for live payments."
-msgstr "Disponible dans PayPal → <a href=\"https://www.paypal.com/businessmanage/account/aboutBusiness\" target=\"_blank\" rel=\"noopener\">Informations sur l'entreprise</a>. Requis pour les paiements live."
+msgid "Found in PayPal → <a href=\"https://www.paypal.com/businessmanage/account/aboutBusiness\" target=\"_blank\" rel=\"noopener\">Business information</a>. Required for PayPal Express in live mode."
+msgstr "Disponible dans PayPal → <a href=\"https://www.paypal.com/businessmanage/account/aboutBusiness\" target=\"_blank\" rel=\"noopener\">Informations sur l'entreprise</a>. Requis pour PayPal Express en mode live."
 
 #: src/Gateways/ExpressProductCart.php:29
 msgid "No shipping required"
@@ -1458,6 +1464,11 @@ msgstr "Afficher un message lorsque les clients sont redirigés pour finaliser l
 #, php-format
 msgid "%s is required to enable this payment method in the selected transaction mode."
 msgstr "%s est requis pour activer ce moyen de paiement dans le mode de transaction sélectionné."
+
+#: src/Gateways/Paypal/PaypalGateway.php:310
+#, php-format
+msgid "%s is required to show the PayPal Express buttons in the selected transaction mode."
+msgstr "%s est requis pour afficher les boutons PayPal Express dans le mode de transaction sélectionné."
 
 #: src/Gateways/AbstractPaymentGateway.php:699
 msgid "Not configured"
