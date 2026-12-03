@@ -3,7 +3,7 @@ Contributors: buckaroosupport
 Tags: payment gateway, payments, ideal, klarna, checkout
 Requires at least: 5.3.18
 Tested up to: 7.1
-Stable tag: 4.11.0
+Stable tag: 4.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -141,6 +141,9 @@ Questions about your account or subscriptions: [wecare@buckaroo.nl](mailto:wecar
 Technical questions about the plugin: [support@buckaroo.nl](mailto:support@buckaroo.nl).
 
 == Upgrade Notice ==
+
+= 4.11.1 =
+Fixes PayPal not being shown in the checkout when the PayPal Merchant ID was empty. The Merchant ID is now only required for PayPal Express in live mode.
 
 = 4.11.0 =
 Payment fees can now combine a fixed amount and a percentage, Klarna (MoR) authorized orders move to "Processing" instead of "On hold" and support currencies other than EUR, and the express payment settings have been standardised. Includes security fixes for payment replies, pushes and the plugin log, and support for WooCommerce 11.2.0.
