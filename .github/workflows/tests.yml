@@ -156,3 +156,29 @@ jobs:
         
       - name: Run PHPCS
         run: composer phpcs -- --report=checkstyle | cs2pr
+
+  js-tests:
+    name: JavaScript Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # Node's built-in test runner, so no npm install is needed. The admin
+      # settings script must stay fully covered.
+      - name: Run JavaScript tests
+        run: >-
+          node --test --experimental-test-coverage
+          --test-coverage-include='library/js/admin-settings.js'
+          --test-coverage-lines=100
+          --test-coverage-branches=100
+          --test-coverage-functions=100
+          'tests/**/*.test.cjs'

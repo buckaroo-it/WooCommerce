@@ -6,3 +6,5 @@ vendor/
 vendor_buckaroo
 .idea/
 .eslintrc.json
+
+coverage/
