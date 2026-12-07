@@ -11,7 +11,7 @@ function PhoneDropdown({ paymentMethod, formState, handlePhoneChange }) {
     return (
         <TextField
             id={`${paymentMethod}-phone`}
-            label={__('Phone Number:', 'wc-buckaroo-bpe-gateway')}
+            label={__('Phone number:', 'wc-buckaroo-bpe-gateway')}
             type="tel"
             autoComplete="off"
             value={formState[`${paymentMethod}-phone`] || ''}

@@ -20,10 +20,10 @@ class TransferGateway extends AbstractPaymentGateway
     public function __construct()
     {
         $this->id = 'buckaroo_transfer';
-        $this->title = 'Bank Transfer';
+        $this->title = __('Bank transfer', 'wc-buckaroo-bpe-gateway');
         $this->method_description = __('Manual bank transfer, with payment instructions provided to the customer after checkout.', 'wc-buckaroo-bpe-gateway');
         $this->has_fields = false;
-        $this->method_title = 'Buckaroo Bank Transfer';
+        $this->method_title = 'Buckaroo ' . __('Bank transfer', 'wc-buckaroo-bpe-gateway');
         $this->setIcon('svg/sepa-credittransfer.svg');
 
         parent::__construct();
@@ -71,46 +71,37 @@ class TransferGateway extends AbstractPaymentGateway
             $amount
         );
 
-        $amount_label = __('Amount', 'wc-buckaroo-bpe-gateway');
-        $payment_ref_label = __('Payment reference', 'wc-buckaroo-bpe-gateway');
-        $accountholder_label = __('Accountholder', 'wc-buckaroo-bpe-gateway');
-        $iban_label = __('IBAN', 'wc-buckaroo-bpe-gateway');
-        $bic_label = __('BIC', 'wc-buckaroo-bpe-gateway');
-        $note_prefix = __('NB:', 'wc-buckaroo-bpe-gateway');
+        $amount_label = __('Amount:', 'wc-buckaroo-bpe-gateway');
+        $payment_ref_label = __('Payment reference:', 'wc-buckaroo-bpe-gateway');
+        $accountholder_label = __('Account holder:', 'wc-buckaroo-bpe-gateway');
+        $iban_label = __('IBAN:', 'wc-buckaroo-bpe-gateway');
+        $bic_label = __('BIC:', 'wc-buckaroo-bpe-gateway');
 
         $note = sprintf(
             /* translators: %1$s: Payment reference. */
-            __('To ensure that your payment can be processed smoothly, you must quote the payment reference %1$s in the description of your transfer. This will enable faster processing of the payment.', 'wc-buckaroo-bpe-gateway'),
-            $payment_reference
+            __('<strong>Note:</strong> To ensure that your payment can be processed smoothly, you must quote the payment reference %1$s in the description of your transfer. This will enable faster processing of the payment.', 'wc-buckaroo-bpe-gateway'),
+            esc_html($payment_reference)
         );
 
         echo '<section class="woocommerce-buckaroo-transfer-instructions">';
         echo wp_kses_post(wpautop($intro));
 
         echo '<table class="bankdetails">';
-        echo '<tr><td class="label" id="amountlabel">' . esc_html($amount_label) . ':</td><td class="labelvalue" id="amount">' . wp_kses_post($amount) . '</td></tr>';
-        echo '<tr><td class="label" id="referencelabel">' . esc_html($payment_ref_label) . ':</td><td class="labelvalue" id="reference">' . esc_html($payment_reference) . '</td></tr>';
-        echo '<tr><td class="label" id="accountholdernamelabel">' . esc_html($accountholder_label) . ':</td><td class="labelvalue" id="accountholdername">' . esc_html($account_holder) . '</td></tr>';
+        echo '<tr><td class="label" id="amountlabel">' . esc_html($amount_label) . '</td><td class="labelvalue" id="amount">' . wp_kses_post($amount) . '</td></tr>';
+        echo '<tr><td class="label" id="referencelabel">' . esc_html($payment_ref_label) . '</td><td class="labelvalue" id="reference">' . esc_html($payment_reference) . '</td></tr>';
+        echo '<tr><td class="label" id="accountholdernamelabel">' . esc_html($accountholder_label) . '</td><td class="labelvalue" id="accountholdername">' . esc_html($account_holder) . '</td></tr>';
 
         if (! empty($iban)) {
-            echo '<tr><td class="label" id="ibanlabel">' . esc_html($iban_label) . ':</td><td class="labelvalue" id="ibancode">' . esc_html($iban) . '</td></tr>';
+            echo '<tr><td class="label" id="ibanlabel">' . esc_html($iban_label) . '</td><td class="labelvalue" id="ibancode">' . esc_html($iban) . '</td></tr>';
         }
 
         if (! empty($bic)) {
-            echo '<tr><td class="label" id="biclabel">' . esc_html($bic_label) . ':</td><td class="labelvalue" id="biccode">' . esc_html($bic) . '</td></tr>';
+            echo '<tr><td class="label" id="biclabel">' . esc_html($bic_label) . '</td><td class="labelvalue" id="biccode">' . esc_html($bic) . '</td></tr>';
         }
 
         echo '</table>';
 
-        echo wp_kses_post(
-            wpautop(
-                sprintf(
-                    '%s %s',
-                    '<strong>' . esc_html($note_prefix) . '</strong>',
-                    $note
-                )
-            )
-        );
+        echo wp_kses_post(wpautop($note));
 
         echo '</section>';
     }
@@ -123,15 +114,15 @@ class TransferGateway extends AbstractPaymentGateway
         parent::init_form_fields();
 
         $this->form_fields['datedue'] = [
-            'title' => __('Number of days till order expire', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Number of days until the order expires', 'wc-buckaroo-bpe-gateway'),
             'type' => 'text',
-            'description' => __('Number of days to the date that the order should be payed.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Number of days the customer has to pay for the order.', 'wc-buckaroo-bpe-gateway'),
             'default' => '14',
         ];
         $this->form_fields['sendmail'] = [
             'title' => __('Send email', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Buckaroo sends an email to the customer with the payment procedures.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Buckaroo sends the customer an email with the payment instructions.', 'wc-buckaroo-bpe-gateway'),
             'options' => [
                 'TRUE' => __('Yes', 'wc-buckaroo-bpe-gateway'),
                 'FALSE' => __('No', 'wc-buckaroo-bpe-gateway'),
@@ -139,9 +130,9 @@ class TransferGateway extends AbstractPaymentGateway
             'default' => 'FALSE',
         ];
         $this->form_fields['showpayproc'] = [
-            'title' => __('Show payment procedures', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Show payment instructions', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Show payment procedures on the thank you page after payment confirmation.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Show the payment instructions on the thank you page.', 'wc-buckaroo-bpe-gateway'),
             'options' => [
                 'TRUE' => __('Yes', 'wc-buckaroo-bpe-gateway'),
                 'FALSE' => __('No', 'wc-buckaroo-bpe-gateway'),

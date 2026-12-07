@@ -54,7 +54,7 @@ function AfterPayView({ onStateChange, methodName, gateway: { type, b2b }, billi
                 <div>
                     <CheckboxField
                         id="buckaroo-afterpay-b2b"
-                        label={__('Checkout for company', 'wc-buckaroo-bpe-gateway')}
+                        label={__('Order as a company', 'wc-buckaroo-bpe-gateway')}
                         checked={isAdditionalCheckboxChecked}
                         onChange={handleAdditionalCheckboxChange}
                     />

@@ -127,7 +127,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
         $charset = strtolower(ini_get('default_charset'));
         $addDescription = '';
         if ($charset != 'utf-8') {
-            $addDescription = '<fieldset style="border: 1px solid #ffac0e; padding: 10px;"><legend><b style="color: #ffac0e">' . __('Warning', 'wc-buckaroo-bpe-gateway') . '!</b></legend>' . __('default_charset is not set.<br>This might cause a problems on receiving push message.<br>Please set default_charset="UTF-8" in your php.ini and add AddDefaultCharset UTF-8 to .htaccess file.', 'wc-buckaroo-bpe-gateway') . '</fieldset>';
+            $addDescription = '<fieldset style="border: 1px solid #ffac0e; padding: 10px;"><legend><b style="color: #ffac0e">' . __('Warning!', 'wc-buckaroo-bpe-gateway') . '</b></legend>' . __('The PHP setting default_charset is not set to UTF-8. This can cause problems when receiving Buckaroo pushes. Set default_charset="UTF-8" in php.ini and add AddDefaultCharset UTF-8 to your .htaccess file.', 'wc-buckaroo-bpe-gateway') . '</fieldset>';
         }
 
         $this->title = (! isset($this->title) ? '' : $this->title);
@@ -139,7 +139,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
             'enabled' => [
                 'title' => __('Enable/Disable', 'wc-buckaroo-bpe-gateway'),
                 /* translators: %s: Payment method title. */
-                'label' => sprintf(__('Enable %s Payment Method', 'wc-buckaroo-bpe-gateway'), (isset($this->method_title) ? $this->method_title : '')),
+                'label' => sprintf(__('Enable %s payment method', 'wc-buckaroo-bpe-gateway'), (isset($this->method_title) ? $this->method_title : '')),
                 'type' => 'checkbox',
                 'description' => $addDescription,
                 'default' => 'no',
@@ -149,8 +149,10 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
                 'type' => 'select',
                 'description' => __('Transaction mode used for processing orders', 'wc-buckaroo-bpe-gateway'),
                 'options' => [
-                    'live' => 'Live',
-                    'test' => 'Test',
+                    /* translators: Transaction mode option: real payments are processed. */
+                    'live' => __('Live', 'wc-buckaroo-bpe-gateway'),
+                    /* translators: Transaction mode option: payments are processed in the Buckaroo test environment. */
+                    'test' => __('Test', 'wc-buckaroo-bpe-gateway'),
                 ],
                 'default' => 'test',
             ],
@@ -167,7 +169,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
                 'title' => __('Description', 'wc-buckaroo-bpe-gateway'),
                 'type' => 'textarea',
                 'description' => __(
-                    'This controls the description which the user sees during checkout.',
+                    'Payment method description that the customer will see on your checkout.',
                     'wc-buckaroo-bpe-gateway'
                 ),
                 'default' => $this->getPaymentDescription(),
@@ -175,21 +177,22 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
             'extrachargeamount' => [
                 'title' => __('Payment fee', 'wc-buckaroo-bpe-gateway'),
                 'type' => 'text',
-                'description' => __('Specify a fixed amount (e.g. 1.50), percentage (e.g. 1%), or both (e.g. 0.25 + 1.5% or 1.5% + 0.25). Combined fees are applied from left to right, starting with the product total after discounts, excluding shipping. Fee amounts and the percentage base follow the WooCommerce "Prices entered with tax" setting. Use a dot (.) for decimals.', 'wc-buckaroo-bpe-gateway'),
+                /* translators: The % signs are literal percentages, not placeholders. Keep the examples exactly as written: dot decimals, no space before %. */
+                'description' => __('Specify a fixed amount (e.g. 1.50), percentage (e.g. 1%), or both (e.g. 0.25 + 1.5%, or 1.5% + 0.25). Combined fees are applied from left to right, starting with the product total after discounts, excluding shipping. Fee amounts and the percentage base follow the WooCommerce "Prices entered with tax" setting. Use a dot (.) for decimals.', 'wc-buckaroo-bpe-gateway'),
                 'default' => '0',
             ],
             'minvalue' => [
                 'title' => __('Minimum order amount allowed', 'wc-buckaroo-bpe-gateway'),
                 'type' => 'number',
                 'custom_attributes' => ['step' => '0.01'],
-                'description' => __('Specify minimum order amount allowed to show the current method. Zero or empty value means no rule will be applied.', 'wc-buckaroo-bpe-gateway'),
+                'description' => __('Show this payment method only for orders of at least this amount. Leave empty or enter 0 for no minimum.', 'wc-buckaroo-bpe-gateway'),
                 'default' => '0',
             ],
             'maxvalue' => [
                 'title' => __('Maximum order amount allowed', 'wc-buckaroo-bpe-gateway'),
                 'type' => 'number',
                 'custom_attributes' => ['step' => '0.01'],
-                'description' => __('Specify maximum order amount allowed to show the current method. Zero or empty value means no rule will be applied.', 'wc-buckaroo-bpe-gateway'),
+                'description' => __('Show this payment method only for orders up to this amount. Leave empty or enter 0 for no maximum.', 'wc-buckaroo-bpe-gateway'),
                 'default' => '0',
             ],
         ];
@@ -204,7 +207,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
     {
         $desc = $this->get_option('description', '');
         if (strlen($desc) === 0) {
-            /* translators: %s: Payment method title. */
+            /* translators: %s: Payment method title. Do not change an existing translation, or saved default descriptions are no longer recognised. */
             $desc = sprintf(__('Pay with %s', 'wc-buckaroo-bpe-gateway'), $this->title);
         }
 
@@ -309,7 +312,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
             (string) $this->get_option('title', ''),
         ], 'strlen'));
 
-        /* translators: %s: Payment method title. */
+        /* translators: %s: Payment method title. Do not change an existing translation, or saved default descriptions are no longer recognised. */
         $templates = array_unique([__('Pay with %s', 'wc-buckaroo-bpe-gateway'), 'Pay with %s']);
 
         foreach ($templates as $template) {
@@ -701,13 +704,16 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
         } elseif ($is_enabled) {
             if ($mode !== 'test') {
                 $status_class = 'bk-status--live';
+                /* translators: Status of a payment method in the list: enabled in live mode. */
                 $status_label = __('Active', 'wc-buckaroo-bpe-gateway');
             } else {
                 $status_class = 'bk-status--test';
+                /* translators: Status of a payment method in the list: enabled in test mode. */
                 $status_label = __('Test', 'wc-buckaroo-bpe-gateway');
             }
         } else {
             $status_class = 'bk-status--disabled';
+            /* translators: Status of a payment method in the list: disabled. */
             $status_label = __('Inactive', 'wc-buckaroo-bpe-gateway');
         }
 
@@ -746,9 +752,14 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
 
         if (! $this->checkCurrencySupported()) {
             printf(
-                '<div class="error notice"><p>%s(%s)</p></div>',
-                esc_html__('This payment method is not supported for the selected currency ', 'wc-buckaroo-bpe-gateway'),
-                esc_html(get_woocommerce_currency())
+                '<div class="error notice"><p>%s</p></div>',
+                esc_html(
+                    sprintf(
+                        /* translators: %s: Currency code, e.g. EUR. */
+                        __('This payment method is not supported for the selected currency (%s).', 'wc-buckaroo-bpe-gateway'),
+                        get_woocommerce_currency()
+                    )
+                )
             );
         }
 
@@ -863,7 +874,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
             if (isset($_POST[$field])) {
                 $text = is_string($_POST[$field]) ? sanitize_text_field(wp_unslash($_POST[$field])) : '';
                 if (! is_numeric($text)) {
-                    $this->errors[] = __('Please provide valid payment fee', 'wc-buckaroo-bpe-gateway');
+                    $this->errors[] = __('Please enter a valid order amount.', 'wc-buckaroo-bpe-gateway');
 
                     return false;
                 }
@@ -879,6 +890,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
     {
         $value = $value ?? '';
         if (! is_scalar($value) || (trim((string) $value) !== '' && PaymentFee::parse($value) === null)) {
+            /* translators: The values in brackets are examples of what the merchant types. Keep them exactly as written: dot decimals, no space before %. */
             $message = __('Invalid payment fee. Use a fixed amount (0.25), percentage (1.5%), or both (0.25 + 1.5%) with dot decimals.', 'wc-buckaroo-bpe-gateway');
             WC_Admin_Settings::add_error($message);
             throw new Exception(esc_html($message));
@@ -1060,7 +1072,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
             $order->add_order_note(
                 sprintf(
                     /* translators: 1: Buckaroo transaction ID, 2: Error message. */
-                    __('Capture failed for transaction ID: %1$s %2$s', 'wc-buckaroo-bpe-gateway'),
+                    __('Capture failed for transaction ID %1$s: %2$s', 'wc-buckaroo-bpe-gateway'),
                     $order->get_transaction_id(),
                     $result->getMessage()
                 )
@@ -1077,7 +1089,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
      */
     private function setCaptureNotice(WC_Order $order, $amount, CaptureResult $result): void
     {
-        $formattedAmount = number_format((float) $amount, 2, '.', '') . ' ' . $order->get_currency();
+        $formattedAmount = wp_strip_all_tags(wc_price((float) $amount, ['currency' => $order->get_currency()]));
 
         if ($result->isSuccess()) {
             $message = sprintf(
@@ -1430,6 +1442,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
         $countries = $this->getSupportedCountries();
 
         if (empty($countries)) {
+            /* translators: Region label: the payment method works in all countries. */
             return __('Global', 'wc-buckaroo-bpe-gateway');
         }
 
@@ -1454,6 +1467,7 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
     public function getCurrencyLabel(): ?string
     {
         return count($this->getSupportedCurrencies()) >= 6
+            /* translators: Label: the payment method supports many currencies. */
             ? __('Multi-currency', 'wc-buckaroo-bpe-gateway')
             : null;
     }

@@ -90,15 +90,31 @@ class KlarnaCaptureStatusCheck
 
         $order->add_order_note(
             sprintf(
-                /* translators: 1: Capture attempt number, 2: Capture attempt state, 3: Buckaroo transaction ID. */
+                /* translators: 1: Capture attempt number, 2: Capture attempt state, such as succeeded or failed, 3: Buckaroo transaction ID. */
                 __('Klarna capture status check: attempt %1$d is now %2$s (Buckaroo transaction %3$s).', 'wc-buckaroo-bpe-gateway'),
                 $attemptNumber,
-                $updated['state'],
+                self::stateLabel((string) $updated['state']),
                 $transactionKey
             )
         );
 
         return $updated;
+    }
+
+    /** Translated label of a capture attempt state, or the state itself when it is unknown. */
+    private static function stateLabel(string $state): string
+    {
+        $labels = [
+            'queued' => _x('queued', 'Klarna capture attempt state', 'wc-buckaroo-bpe-gateway'),
+            KlarnaCaptureAttempt::IN_PROGRESS => _x('in progress', 'Klarna capture attempt state', 'wc-buckaroo-bpe-gateway'),
+            CaptureResult::PENDING => _x('pending', 'Klarna capture attempt state', 'wc-buckaroo-bpe-gateway'),
+            CaptureResult::UNKNOWN => _x('unknown', 'Klarna capture attempt state', 'wc-buckaroo-bpe-gateway'),
+            CaptureResult::SUCCEEDED => _x('succeeded', 'Klarna capture attempt state', 'wc-buckaroo-bpe-gateway'),
+            CaptureResult::FAILED => _x('failed', 'Klarna capture attempt state', 'wc-buckaroo-bpe-gateway'),
+            KlarnaCaptureAttempt::SKIPPED => _x('skipped', 'Klarna capture attempt state', 'wc-buckaroo-bpe-gateway'),
+        ];
+
+        return $labels[$state] ?? $state;
     }
 
     /**
@@ -145,7 +161,7 @@ class KlarnaCaptureStatusCheck
             $order->add_order_note(
                 sprintf(
                     /* translators: 1: Capture attempt number, 2: Date and time. */
-                    __('Klarna capture status check: attempt %1$d has no Buckaroo transaction key. Waiting for the Buckaroo push until %2$s before it can be marked as failed.', 'wc-buckaroo-bpe-gateway'),
+                    __('Klarna capture status check: attempt %1$d has no Buckaroo transaction ID. Waiting for the Buckaroo push until %2$s before it can be marked as failed.', 'wc-buckaroo-bpe-gateway'),
                     $attemptNumber,
                     wp_date(wc_date_format() . ' ' . wc_time_format(), $graceEndsAt)
                 )
@@ -154,7 +170,7 @@ class KlarnaCaptureStatusCheck
             return $attempt;
         }
 
-        $error = __('No Buckaroo transaction key or push was received for this capture attempt. Verify in Buckaroo Plaza that no capture exists for this order before using Retry capture.', 'wc-buckaroo-bpe-gateway');
+        $error = __('No Buckaroo transaction ID or push was received for this capture attempt. Verify in Buckaroo Plaza that no capture exists for this order before using the "Klarna: Retry capture" order action.', 'wc-buckaroo-bpe-gateway');
         $failed = KlarnaCaptureAttempt::failUnconfirmed($order, $attemptNumber, $error);
         if ($failed === null) {
             $order->add_order_note(

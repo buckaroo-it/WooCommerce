@@ -46,13 +46,13 @@ trait ExpressSettings
 
         $fields += $this->expressSection(
             'express_method_specific_title',
-            __('Method specific settings', 'wc-buckaroo-bpe-gateway'),
+            __('Payment method settings', 'wc-buckaroo-bpe-gateway'),
             $this->expressMethodSpecificFields($spec)
         );
 
         $fields += $this->expressSection(
             'express_graphical_title',
-            __('Graphical settings', 'wc-buckaroo-bpe-gateway'),
+            __('Appearance', 'wc-buckaroo-bpe-gateway'),
             $spec['graphical'] ?? []
         );
 
@@ -120,7 +120,7 @@ trait ExpressSettings
             $fields['checkout_method'] = [
                 'title' => __('List as payment method in checkout', 'wc-buckaroo-bpe-gateway'),
                 'type' => 'select',
-                'description' => __('The wallet only authorises the payment. Billing and shipping come from the checkout form.', 'wc-buckaroo-bpe-gateway'),
+                'description' => __('The wallet only authorizes the payment. Billing and shipping come from the checkout form.', 'wc-buckaroo-bpe-gateway'),
                 'options' => [
                     'TRUE' => __('Yes', 'wc-buckaroo-bpe-gateway'),
                     'FALSE' => __('No', 'wc-buckaroo-bpe-gateway'),
@@ -347,7 +347,7 @@ trait ExpressSettings
                     // Keep in sync with paypal_express.js and buckaroo-custom.css.
                     'height' => static::$expressButtonHeight,
                     'previewWidth' => static::$expressPreviewWidth,
-                    'locale' => str_replace('_', '-', get_locale()),
+                    'locale' => str_replace('_', '-', get_user_locale()),
                     'i18n' => [
                         'unavailable' => __('The preview could not be loaded.', 'wc-buckaroo-bpe-gateway'),
                     ],

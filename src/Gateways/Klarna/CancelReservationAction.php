@@ -32,7 +32,7 @@ class CancelReservationAction
                     'type' => 'warning',
                     'message' => sprintf(
                         /* translators: %s: Order number. */
-                        __('Cannot cancel klarna reservation for order #%s', 'wc-buckaroo-bpe-gateway'),
+                        __('Cannot cancel the Klarna reservation for order #%s', 'wc-buckaroo-bpe-gateway'),
                         $order->get_order_number()
                     ),
                 ]

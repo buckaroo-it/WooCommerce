@@ -73,12 +73,12 @@ class WeroGateway extends AbstractPaymentGateway
         parent::init_form_fields();
 
         $this->form_fields['weropayauthorize'] = [
-            'title' => __('Wero Pay or Authorize', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Wero payment flow', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Choose to execute Pay or Authorize/Capture flow for Wero.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Choose whether payments are captured immediately (Pay) or authorized first and captured later (Authorize).', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'pay' => 'Pay',
-                'authorize' => 'Authorize',
+                'pay' => _x('Pay', 'payment flow option', 'wc-buckaroo-bpe-gateway'),
+                'authorize' => _x('Authorize', 'payment flow option', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'pay',
         ];

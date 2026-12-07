@@ -3,9 +3,11 @@
 namespace Buckaroo\Woocommerce\Order;
 
 use Buckaroo\Woocommerce\Gateways\AbstractPaymentGateway;
+use Buckaroo\Woocommerce\Gateways\AbstractPaymentProcessor;
 use Buckaroo\Woocommerce\Services\Helper;
 use DOMDocument;
 use DOMXPath;
+use WC_Order_Item_Fee;
 
 /**
  * Core class for logging
@@ -136,7 +138,7 @@ class OrderArticles
 
         if ($this->is_buckaroo_payment_fee_item($item)) {
             $product['identifier'] = 'BuckarooFee';
-            $product['description'] = 'Buckaroo Fee';
+            $product['description'] = __('Payment fee', 'wc-buckaroo-bpe-gateway');
             $product['vatPercentage'] = $this->resolve_buckaroo_fee_vat_percentage($item);
         }
 
@@ -158,18 +160,12 @@ class OrderArticles
 
     /**
      * Detect the Buckaroo-managed Payment fee order item.
-     *
-     * Both `OrderActions::add_fee_to_cart` and
-     * `AbstractPaymentProcessor::ensureBuckarooFeeItem` create the fee with
-     * the same localized name, so we match against that.
      */
     private function is_buckaroo_payment_fee_item(OrderItem $item): bool
     {
-        if ($item->get_type() !== 'fee') {
-            return false;
-        }
+        $orderItem = $item->get_order_item();
 
-        return $item->get_title() === __('Payment fee', 'wc-buckaroo-bpe-gateway');
+        return $orderItem instanceof WC_Order_Item_Fee && AbstractPaymentProcessor::isPaymentFeeItem($orderItem);
     }
 
     /**
@@ -320,7 +316,7 @@ class OrderArticles
         if (abs($diffAmount) >= 0.01) {
             $product = [
                 'identifier' => 'rounding_errors',
-                'description' => 'Rounding errors',
+                'description' => __('Rounding difference', 'wc-buckaroo-bpe-gateway'),
                 'price' => $diffAmount,
                 'quantity' => 1,
                 'vatPercentage' => 0,

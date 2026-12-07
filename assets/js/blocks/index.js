@@ -40,7 +40,7 @@ function BuckarooComponent({ wc, billing, gateway, eventRegistration, emitRespon
             return {
                 type: emitResponse.responseTypes.FAIL,
                 errorMessage: 'Error',
-                message: 'Error occurred, please try again',
+                message: __('An error occurred. Please try again.', 'wc-buckaroo-bpe-gateway'),
             };
         });
         return () => unsubscribe();
@@ -100,7 +100,7 @@ function BuckarooComponent({ wc, billing, gateway, eventRegistration, emitRespon
                 );
             } catch (error) {
                 console.error(`Error importing payment method module for ${methodId}:`, error);
-                setErrorMessage(`Error loading payment component for ${methodId}`);
+                setErrorMessage(__('This payment method could not be loaded.', 'wc-buckaroo-bpe-gateway'));
             }
         };
 
@@ -108,7 +108,7 @@ function BuckarooComponent({ wc, billing, gateway, eventRegistration, emitRespon
     }, deps);
 
     if (!PaymentComponent) {
-        return <div>Loading...</div>;
+        return <div>{__('Loading…', 'wc-buckaroo-bpe-gateway')}</div>;
     }
 
     // Both arrive from PHP, escaped and translated, and either can be empty.

@@ -136,7 +136,7 @@ $refunded_capture_ids = $this->get_refunded_captures($order->get_id());
             });
 
             $('.capture-bk-items').on('click', function () {
-                if (confirm('Are you sure you wish to process this capture? This action cannot be undone.')) {
+                if (confirm(<?php echo wp_json_encode(__('Are you sure you want to process this capture? This cannot be undone.', 'wc-buckaroo-bpe-gateway')); ?>)) {
 
                     $('#buckaroo-order-klarnakp-capture').block({
                         message: null,
@@ -181,7 +181,7 @@ $refunded_capture_ids = $this->get_refunded_captures($order->get_id());
                 $(this).closest('li').next('.bk-refund-form').slideToggle()
             })
             $('.bk-btn-refund').on('click', function () {
-                if (confirm('Are you sure you wish to process this REFUND? This action cannot be undone.')) {
+                if (confirm(<?php echo wp_json_encode(__('Are you sure you want to process this refund? This cannot be undone.', 'wc-buckaroo-bpe-gateway')); ?>)) {
                     $('#buckaroo-order-klarnakp-capture').block({
                         message: null,
                         overlayCSS: {
@@ -276,7 +276,10 @@ if (count($items_to_capture)) {
             <?php esc_html_e('Qty', 'wc-buckaroo-bpe-gateway'); ?>
         </div>
         <div class="qty bk-auto m-h-15">
-            <?php esc_html_e('Capture', 'wc-buckaroo-bpe-gateway'); ?>
+            <?php
+            /* translators: Column header: quantity or amount to capture. */
+            esc_html_e('Capture', 'wc-buckaroo-bpe-gateway');
+            ?>
         </div>
         <div class="amount bk-auto m-h-15" style="margin-right:0">
             <?php esc_html_e('Total', 'wc-buckaroo-bpe-gateway'); ?>
@@ -391,7 +394,7 @@ if (isset($items_to_capture['fee'])) {
 }
 
 if (count($previous_captures)) {
-    echo esc_html__('Previous capture(s)', 'wc-buckaroo-bpe-gateway');
+    echo esc_html__('Previous captures', 'wc-buckaroo-bpe-gateway');
     ?>
     <ul>
         <?php
@@ -418,7 +421,10 @@ if (count($previous_captures)) {
                         ?>
                         <div class="bk-auto bk-refund-btn-wrap">
                             <button type="button" class="bk-btn-refund-form button">
-                                <?php esc_html_e('Refund', 'wc-buckaroo-bpe-gateway'); ?>
+                                <?php
+                                /* translators: Button that refunds this capture. */
+                                esc_html_e('Refund', 'wc-buckaroo-bpe-gateway');
+                                ?>
                             </button>
                         </div>
                         <?php
@@ -433,7 +439,7 @@ if (count($previous_captures)) {
                 <li class="bk-refund-form" style="display:none;">
                     <div class="bk-refund-left">
                         <label class="bk-refund-restock" for="bk-refund-restock<?php echo esc_attr($capture->get_id()); ?>">
-                            <?php esc_html_e('Restock refunded items', 'wc-buckaroo-bpe-gateway'); ?>:
+                            <?php esc_html_e('Restock refunded items:', 'wc-buckaroo-bpe-gateway'); ?>
                             <input type="checkbox" id="bk-refund-restock<?php echo esc_attr($capture->get_id()); ?>"
                                     checked="checked">
                         </label>
@@ -445,7 +451,10 @@ if (count($previous_captures)) {
                         <div class="bk-auto bk-refund-button-wrap">
                             <button type="button" class="bk-btn-refund button button-primary"
                                     data-capture-id="<?php echo esc_attr($capture->get_id()); ?>">
-                                <?php esc_html_e('Refund', 'wc-buckaroo-bpe-gateway'); ?>
+                                <?php
+                                /* translators: Button that refunds this capture. */
+                                esc_html_e('Refund', 'wc-buckaroo-bpe-gateway');
+                                ?>
                             </button>
                         </div>
                     </div>
@@ -463,10 +472,10 @@ if (count($items_to_capture)) {
     ?>
 
     <div class="bk-capture-action">
-        <?php esc_html_e('Total available to capture', 'wc-buckaroo-bpe-gateway'); ?>:
+        <?php esc_html_e('Total available to capture:', 'wc-buckaroo-bpe-gateway'); ?>
         <input type="text" name="total" disabled id="bk-capture-total" style="text-align:right;">
         <p class="add-items">
-            <button type="button" class="button button-primary capture-bk-items">Capture</button>
+            <button type="button" class="button button-primary capture-bk-items"><?php echo esc_html_x('Capture', 'Button that captures the selected items', 'wc-buckaroo-bpe-gateway'); ?></button>
         </p>
     </div>
     <?php

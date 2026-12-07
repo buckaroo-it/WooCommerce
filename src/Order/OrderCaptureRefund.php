@@ -59,14 +59,14 @@ class OrderCaptureRefund
         if ($request->input('order_id') === null) {
             wp_send_json(
                 [
-                    'error' => __('A order id is required', 'wc-buckaroo-bpe-gateway'),
+                    'error' => __('An order ID is required', 'wc-buckaroo-bpe-gateway'),
                 ]
             );
         }
         if ($request->input('capture_id') === null) {
             wp_send_json(
                 [
-                    'error' => __('A capture id is required', 'wc-buckaroo-bpe-gateway'),
+                    'error' => __('A capture ID is required', 'wc-buckaroo-bpe-gateway'),
                 ]
             );
         }
@@ -76,7 +76,7 @@ class OrderCaptureRefund
         if (! $order instanceof WC_Order) {
             wp_send_json(
                 [
-                    'error' => __('A order id is required', 'wc-buckaroo-bpe-gateway'),
+                    'error' => __('An order ID is required', 'wc-buckaroo-bpe-gateway'),
                 ]
             );
         }

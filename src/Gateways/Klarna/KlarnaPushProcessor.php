@@ -67,7 +67,7 @@ class KlarnaPushProcessor
 
         if ($responseParser->getServiceParameter('reservationNumber') !== null) {
             $order->payment_complete($responseParser->getTransactionKey());
-            $order->add_order_note('Payment successfully reserved');
+            $order->add_order_note(__('Payment successfully reserved.', 'wc-buckaroo-bpe-gateway'));
             $order->add_meta_data('buckaroo_is_reserved', 'yes', true);
             $order->save_meta_data();
 
@@ -137,18 +137,18 @@ class KlarnaPushProcessor
     private static function authorizedNote(bool $captureOnPayment, WC_Order $order): string
     {
         if ($captureOnPayment && KlarnaCaptureAttempt::all($order) !== []) {
-            return __('Klarna payment authorized. The order contains only digital products, so it was completed and the payment is being collected now.', 'wc-buckaroo-bpe-gateway');
+            return __('Klarna payment authorized. The order contains only digital products, so it was completed and the payment is being captured now.', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($captureOnPayment) {
-            return __('Klarna payment authorized. The order contains only digital products and was completed, but the payment could not be collected automatically: check the order notes and capture it from this order.', 'wc-buckaroo-bpe-gateway');
+            return __('Klarna payment authorized. The order contains only digital products and was completed, but the payment could not be captured automatically. Check the order notes and capture it from this order.', 'wc-buckaroo-bpe-gateway');
         }
 
         if (KlarnaPayGateway::isAutomaticCaptureEnabled()) {
-            return __('Klarna payment authorized, but not collected yet. Set the order to Completed after shipping to collect the payment.', 'wc-buckaroo-bpe-gateway');
+            return __('Klarna payment authorized but not captured yet. Set the order to Completed after shipping to capture the payment.', 'wc-buckaroo-bpe-gateway');
         }
 
-        return __('Klarna payment authorized, but not collected yet. Automatic capture is off: capture the payment from this order after shipping.', 'wc-buckaroo-bpe-gateway');
+        return __('Klarna payment authorized but not captured yet. Automatic capture is off: capture the payment from this order after shipping.', 'wc-buckaroo-bpe-gateway');
     }
 
     /**
@@ -273,7 +273,7 @@ class KlarnaPushProcessor
         );
         if ($preparedAttempt === null) {
             throw new RuntimeException(
-                esc_html__('Klarna capture success could not be prepared for local reconciliation.', 'wc-buckaroo-bpe-gateway')
+                esc_html__('The successful Klarna capture could not be saved to the order. Check the capture in Buckaroo Plaza.', 'wc-buckaroo-bpe-gateway')
             );
         }
         $attempt = $preparedAttempt;
@@ -309,7 +309,7 @@ class KlarnaPushProcessor
             );
             if ($recordingAttempt === null) {
                 throw new RuntimeException(
-                    esc_html__('Klarna capture recording failure could not be persisted for retry.', 'wc-buckaroo-bpe-gateway')
+                    esc_html__('The Klarna capture could not be recorded and could not be saved for a later retry.', 'wc-buckaroo-bpe-gateway')
                 );
             }
             KlarnaCaptureAttempt::recordAttention($order, $recordingAttempt);
@@ -334,7 +334,7 @@ class KlarnaPushProcessor
         );
         if ($updatedAttempt === null) {
             throw new RuntimeException(
-                esc_html__('Klarna capture success could not be finalized in the attempt ledger.', 'wc-buckaroo-bpe-gateway')
+                esc_html__('The successful Klarna capture could not be saved to the capture history.', 'wc-buckaroo-bpe-gateway')
             );
         }
         $order->save();
@@ -478,7 +478,7 @@ class KlarnaPushProcessor
         $lockKey = 'order';
         if (! NamedLock::acquire('settlement', $order, $lockKey, self::SETTLEMENT_LOCK_WAIT_SECONDS)) {
             throw new RuntimeException(
-                esc_html__('Klarna capture settlement could not be recorded locally.', 'wc-buckaroo-bpe-gateway')
+                esc_html__('Could not save the Klarna capture to the order.', 'wc-buckaroo-bpe-gateway')
             );
         }
 

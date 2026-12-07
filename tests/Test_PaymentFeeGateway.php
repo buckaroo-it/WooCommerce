@@ -109,6 +109,38 @@ class Test_PaymentFeeGateway extends WP_UnitTestCase
         }
     }
 
+    /** @dataProvider feeItems */
+    public function test_payment_fee_item_is_recognised_in_any_locale(string $name, bool $tagged, bool $expected): void
+    {
+        $translate = static function ($translation, $text, $domain) {
+            return $text === 'Payment fee' && $domain === 'wc-buckaroo-bpe-gateway' ? 'Betalingsvergoeding' : $translation;
+        };
+        add_filter('gettext', $translate, 10, 3);
+        try {
+            $fee = new WC_Order_Item_Fee();
+            $fee->set_name($name);
+            if ($tagged) {
+                $fee->add_meta_data(AbstractPaymentProcessor::FEE_GATEWAY_META, 'buckaroo_ideal', true);
+            }
+
+            $this->assertSame($expected, AbstractPaymentProcessor::isPaymentFeeItem($fee));
+        } finally {
+            remove_filter('gettext', $translate, 10);
+        }
+    }
+
+    public function feeItems(): array
+    {
+        return [
+            'tagged with the gateway' => ['Zahlungsgebühr', true, true],
+            'current translation' => ['Betalingsvergoeding', false, true],
+            'English name' => ['Payment fee', false, true],
+            'language pack name' => ["Betaaltoeslag\n", false, true],
+            'older bundled name' => ['Betalingstoeslag', false, true],
+            'other fee' => ['Gift wrap', false, false],
+        ];
+    }
+
     private function createOrder(float $fee, ?string $feeGateway): WC_Order
     {
         $order = wc_create_order();

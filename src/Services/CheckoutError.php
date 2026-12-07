@@ -38,7 +38,7 @@ class CheckoutError
     public static function messageFor($code): string
     {
         if ($code === self::PAYMENT_CANCELLED) {
-            return __('Payment cancelled by customer.', 'wc-buckaroo-bpe-gateway');
+            return __('Payment canceled by customer.', 'wc-buckaroo-bpe-gateway');
         }
 
         return __('Payment unsuccessful. Please try again or choose another payment method.', 'wc-buckaroo-bpe-gateway');

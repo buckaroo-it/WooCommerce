@@ -91,7 +91,7 @@ function PayByBankDropdown({
                                 <div className="bk-toggle-text">
                                     {showAllBanks
                                         ? __('More banks', 'wc-buckaroo-bpe-gateway')
-                                        : __('Less banks', 'wc-buckaroo-bpe-gateway')}
+                                        : __('Fewer banks', 'wc-buckaroo-bpe-gateway')}
                                 </div>
                                 <div className={`bk-toggle ${showAllBanks ? 'bk-toggle-up' : 'bk-toggle-down'}`} />
                             </div>

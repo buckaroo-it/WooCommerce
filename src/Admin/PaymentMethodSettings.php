@@ -11,10 +11,10 @@ class PaymentMethodSettings extends AbstractPaymentGateway
     public function __construct()
     {
         $this->id = 'buckaroo_mastersettings';
-        $this->title = 'Master Settings';
+        $this->title = __('General settings', 'wc-buckaroo-bpe-gateway');
         $this->has_fields = false;
         $this->method_title = __(
-            'Buckaroo Master Settings',
+            'Buckaroo general settings',
             'wc-buckaroo-bpe-gateway'
         );
         parent::__construct();
@@ -48,7 +48,12 @@ class PaymentMethodSettings extends AbstractPaymentGateway
             'title' => __('Store key', 'wc-buckaroo-bpe-gateway'),
             'type' => 'password',
             'placeholder' => __('Enter your Store key', 'wc-buckaroo-bpe-gateway'),
-            'description' => __('Find this in Buckaroo Plaza under Settings → API Keys → <a href="https://plaza.buckaroo.nl/Configuration/Merchant/ApiKeys" target="_blank" rel="noopener">Store Key</a>.', 'wc-buckaroo-bpe-gateway'),
+            'description' => sprintf(
+                /* translators: 1: opening link tag to the API keys page in Buckaroo Plaza, 2: closing link tag. */
+                __('Find this in Buckaroo Plaza under Settings → API Keys → %1$sStore Key%2$s.', 'wc-buckaroo-bpe-gateway'),
+                '<a href="' . esc_url('https://plaza.buckaroo.nl/Configuration/Merchant/ApiKeys') . '" target="_blank" rel="noopener">',
+                '</a>'
+            ),
             'default' => '',
             'custom_attributes' => [
                 'required' => 'required',
@@ -58,18 +63,23 @@ class PaymentMethodSettings extends AbstractPaymentGateway
             'title' => __('Secret key', 'wc-buckaroo-bpe-gateway'),
             'type' => 'password',
             'placeholder' => __('Enter your Secret key', 'wc-buckaroo-bpe-gateway'),
-            'description' => __('Find this in Buckaroo Plaza under Settings → API Keys → <a href="https://plaza.buckaroo.nl/Configuration/Merchant/ApiKeys" target="_blank" rel="noopener">Secret Key</a>.', 'wc-buckaroo-bpe-gateway'),
+            'description' => sprintf(
+                /* translators: 1: opening link tag to the API keys page in Buckaroo Plaza, 2: closing link tag. */
+                __('Find this in Buckaroo Plaza under Settings → API Keys → %1$sSecret Key%2$s.', 'wc-buckaroo-bpe-gateway'),
+                '<a href="' . esc_url('https://plaza.buckaroo.nl/Configuration/Merchant/ApiKeys') . '" target="_blank" rel="noopener">',
+                '</a>'
+            ),
             'default' => '',
             'custom_attributes' => [
                 'required' => 'required',
             ],
         ];
         $this->form_fields['test_credentials'] = [
-            'title' => __('Test credentials', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Check credentials', 'wc-buckaroo-bpe-gateway'),
             'type' => 'button',
-            'description' => __('Check that the Store Key and Secret Key above are valid.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Check that the Store key and Secret key above are valid.', 'wc-buckaroo-bpe-gateway'),
             'custom_attributes' => [
-                'title' => __('Test credentials', 'wc-buckaroo-bpe-gateway'),
+                'title' => __('Check credentials', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => '',
         ];
@@ -87,20 +97,20 @@ class PaymentMethodSettings extends AbstractPaymentGateway
 
         $taxes = $this->getTaxClasses();
         $this->form_fields['feetax'] = [
-            'title' => __('Select tax class for fee', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Payment fee tax class', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
             'options' => $taxes,
-            'description' => __('Fee tax class', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Select the tax class for the payment fee.', 'wc-buckaroo-bpe-gateway'),
             'default' => '',
         ];
         $this->form_fields['paymentfeevat'] = [
             'title' => __('Payment fee display', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
             'options' => [
-                'off' => 'Excluding VAT',
-                'on' => 'Including VAT',
+                'off' => __('Excluding tax', 'wc-buckaroo-bpe-gateway'),
+                'on' => __('Including tax', 'wc-buckaroo-bpe-gateway'),
             ],
-            'description' => __('Select if payment fee is displayed including / excluding VAT', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Choose whether the payment fee is shown including or excluding tax.', 'wc-buckaroo-bpe-gateway'),
             'default' => 'off',
         ];
         $this->form_fields['culture'] = [
@@ -108,11 +118,11 @@ class PaymentMethodSettings extends AbstractPaymentGateway
             'type' => 'select',
             'description' => __('Select the Buckaroo payment page language. “Dynamic language” uses the customer’s browser language, with English as fallback.', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'dynamic' => 'Dynamic language (based on the web browser language)',
-                'en-US' => 'English',
-                'nl-NL' => 'Dutch',
-                'fr-FR' => 'French',
-                'de-DE' => 'German',
+                'dynamic' => __('Dynamic language (based on the web browser language)', 'wc-buckaroo-bpe-gateway'),
+                'en-US' => __('English', 'wc-buckaroo-bpe-gateway'),
+                'nl-NL' => __('Dutch', 'wc-buckaroo-bpe-gateway'),
+                'fr-FR' => __('French', 'wc-buckaroo-bpe-gateway'),
+                'de-DE' => __('German', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'dynamic',
             'id' => 'woocommerce_buckaroo_mastersettings_culture',
@@ -128,10 +138,10 @@ class PaymentMethodSettings extends AbstractPaymentGateway
         $this->form_fields['debugmode'] = [
             'title' => __('Debug mode', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Toggle debug mode on/off', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Enable debug mode', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'on' => 'On',
-                'off' => 'Off',
+                'on' => _x('On', 'Debug mode option', 'wc-buckaroo-bpe-gateway'),
+                'off' => _x('Off', 'Debug mode option', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'off',
         ];
@@ -141,7 +151,8 @@ class PaymentMethodSettings extends AbstractPaymentGateway
             'type' => 'select',
             'description' => __('Select where to store debug data', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                LoggerStorage::STORAGE_ALL => __('Both', 'wc-buckaroo-bpe-gateway'),
+                LoggerStorage::STORAGE_ALL => _x('Both', 'Debug data storage option', 'wc-buckaroo-bpe-gateway'),
+                /* translators: Debug data storage option: store in a log file. */
                 LoggerStorage::STORAGE_FILE => __('File', 'wc-buckaroo-bpe-gateway'),
                 LoggerStorage::STORAGE_DB => __('Database', 'wc-buckaroo-bpe-gateway'),
             ],
@@ -151,6 +162,7 @@ class PaymentMethodSettings extends AbstractPaymentGateway
         $this->form_fields['transactiondescription'] = [
             'title'    => __('Transaction description', 'wc-buckaroo-bpe-gateway'),
             'type'     => 'textarea',
+            /* translators: Do not translate the tags in curly braces. */
             'desc_tip' => __('Available tags: {order_number}, {shop_name}, {product_name} (first product).', 'wc-buckaroo-bpe-gateway'),
             'default'  => '',
         ];
@@ -158,6 +170,7 @@ class PaymentMethodSettings extends AbstractPaymentGateway
         $this->form_fields['refund_description'] = [
             'title'    => __('Refund description', 'wc-buckaroo-bpe-gateway'),
             'type'     => 'textarea',
+            /* translators: Do not translate the tags in curly braces. */
             'desc_tip' => __('Available tags: {order_number}, {shop_name}, {product_name} (first product).', 'wc-buckaroo-bpe-gateway'),
             'default'  => '',
         ];
@@ -167,11 +180,11 @@ class PaymentMethodSettings extends AbstractPaymentGateway
         $this->form_fields['useidin'] = [
             'title' => __('iDIN mode', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('By turning on this setting age verification with iDIN will be in use', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Turn on age verification with iDIN.', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                '0' => 'Off',
-                'live' => 'Live',
-                'test' => 'Test',
+                '0' => _x('Off', 'iDIN mode option', 'wc-buckaroo-bpe-gateway'),
+                'live' => _x('Live', 'iDIN mode option', 'wc-buckaroo-bpe-gateway'),
+                'test' => _x('Test', 'iDIN mode option', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => '0',
         ];
@@ -190,10 +203,10 @@ class PaymentMethodSettings extends AbstractPaymentGateway
             }
         }
         $this->form_fields['idincategories'] = [
-            'title' => __('iDIN specific product categories', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Product categories that require iDIN', 'wc-buckaroo-bpe-gateway'),
             'type' => 'multiselect',
             'options' => $idinCategories,
-            'description' => __("Select for what product categories iDIN verification should be applied. Don't select anything if want to apply iDIN to any product", 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Select the product categories that require iDIN verification. Leave empty to require it for all products.', 'wc-buckaroo-bpe-gateway'),
             'default' => [],
         ];
     }
@@ -212,7 +225,7 @@ class PaymentMethodSettings extends AbstractPaymentGateway
             foreach ($taxes as $tax) {
                 $allTaxRates[$tax->{'tax_rate_class'}] = $tax->{'tax_rate_name'};
                 if (empty($allTaxRates[$tax->{'tax_rate_class'}])) {
-                    $allTaxRates[$tax->{'tax_rate_class'}] = 'Standard Rate';
+                    $allTaxRates[$tax->{'tax_rate_class'}] = __('Standard rate', 'wc-buckaroo-bpe-gateway');
                 }
             }
         }

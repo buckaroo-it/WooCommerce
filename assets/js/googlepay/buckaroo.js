@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import Woocommerce from './woocommerce.js';
 
 export default class Buckaroo {
@@ -27,7 +28,10 @@ export default class Buckaroo {
                 if (buckaroo_response.result == 'success') {
                     window.location.replace(buckaroo_response.redirect);
                 } else {
-                    let errorMessage = 'Something went wrong while processing your payment.';
+                    let errorMessage = __(
+                        'Something went wrong while processing your payment.',
+                        'wc-buckaroo-bpe-gateway'
+                    );
                     if (buckaroo_response.message) {
                         errorMessage = buckaroo_response.message;
                     }
@@ -36,7 +40,9 @@ export default class Buckaroo {
                 }
             })
             .fail(() => {
-                this.woocommerce.displayErrorMessage('Something went wrong while processing your payment.');
+                this.woocommerce.displayErrorMessage(
+                    __('Something went wrong while processing your payment.', 'wc-buckaroo-bpe-gateway')
+                );
             });
     }
 }

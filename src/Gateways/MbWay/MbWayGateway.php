@@ -11,9 +11,9 @@ class MbWayGateway extends AbstractPaymentGateway
     public function __construct()
     {
         $this->id = 'buckaroo_mbway';
-        $this->title = 'MBWay';
+        $this->title = 'MB WAY';
         $this->has_fields = false;
-        $this->method_title = 'Buckaroo MBWay';
+        $this->method_title = 'Buckaroo MB WAY';
         $this->setIcon('svg/mbway.svg');
 
         parent::__construct();

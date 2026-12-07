@@ -74,8 +74,12 @@ class PayPerEmailProcessor extends AbstractPaymentProcessor
         if ($responseParser->isSuccess()) {
             $payLinkParam = $this->extractPayLink($responseParser);
             $message = $responseParser->get('consumermessage')
-                ? 'Email sent successfully.<br>'
-                : 'Your paylink: <a target="_blank" href="' . $payLinkParam . '">' . $payLinkParam . '</a>';
+                ? __('PayPerEmail sent successfully.', 'wc-buckaroo-bpe-gateway')
+                : sprintf(
+                    /* translators: %s: PayLink URL as a link. */
+                    __('PayLink: %s', 'wc-buckaroo-bpe-gateway'),
+                    '<a href="' . esc_url($payLinkParam) . '" target="_blank" rel="noopener">' . esc_html($payLinkParam) . '</a>'
+                );
             $this->get_order()->add_order_note($message);
 
             set_transient(

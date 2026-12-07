@@ -117,9 +117,9 @@ class PaypalExpressController
                 'button_shape' => self::buttonShape($this->get_setting_value('button_rounded')),
                 'button_type' => $this->get_setting_value('button_type') ?? 'paypal',
                 'i18n' => [
-                    'cancel_error_message' => __('You have canceled the payment request', 'wc-buckaroo-bpe-gateway'),
+                    'cancel_error_message' => __('You have canceled the payment request.', 'wc-buckaroo-bpe-gateway'),
                     'cannot_create_payment' => __('Cannot create payment', 'wc-buckaroo-bpe-gateway'),
-                    'merchant_id_required' => __('PayPal merchant id is required', 'wc-buckaroo-bpe-gateway'),
+                    'merchant_id_required' => __('PayPal merchant ID is required.', 'wc-buckaroo-bpe-gateway'),
                     'select_product_options' => __(
                         'Please choose product options before using PayPal.',
                         'wc-buckaroo-bpe-gateway'
@@ -317,7 +317,7 @@ class PaypalExpressController
             wp_send_json(
                 [
                     'error' => true,
-                    'message' => 'No paypal express order id provided',
+                    'message' => __('No PayPal order ID was provided.', 'wc-buckaroo-bpe-gateway'),
                 ]
             );
 
@@ -331,7 +331,9 @@ class PaypalExpressController
                 function ($cart) use ($quote, $paypal_order_id) {
                     $order_total = number_format((float) $cart->get_total(false), 2, '.', '');
                     if (! hash_equals($quote['total'], $order_total)) {
-                        throw new PaypalExpressException('PayPal quote total has changed');
+                        throw new PaypalExpressException(
+                            esc_html__('Your cart total has changed. Please try again.', 'wc-buckaroo-bpe-gateway')
+                        );
                     }
                     $approved_contact = $this->shipping->get_approved_contact();
                     ExpressCheckoutRules::check($cart, $this->checkout_data($approved_contact));
@@ -347,7 +349,9 @@ class PaypalExpressController
                         throw new PaypalExpressException(wp_kses_post($error));
                     }
                     if (! is_array($response) || empty($response['redirect'])) {
-                        throw new PaypalExpressException('Cannot create PayPal payment');
+                        throw new PaypalExpressException(
+                            esc_html__('The PayPal payment could not be created.', 'wc-buckaroo-bpe-gateway')
+                        );
                     }
 
                     return $response;
@@ -456,7 +460,9 @@ class PaypalExpressController
         ];
         $json = wp_json_encode($payload);
         if (! is_string($json)) {
-            throw new PaypalExpressException('Cannot create PayPal quote');
+            throw new PaypalExpressException(
+                esc_html__('The PayPal payment could not be prepared. Please try again.', 'wc-buckaroo-bpe-gateway')
+            );
         }
         $encoded = rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
         $signature = hash_hmac('sha256', $encoded, wp_salt('nonce'));
@@ -479,17 +485,23 @@ class PaypalExpressController
             count($parts) !== 2
             || ! hash_equals(hash_hmac('sha256', $parts[0], wp_salt('nonce')), $parts[1])
         ) {
-            throw new PaypalExpressException('PayPal quote is invalid');
+            throw new PaypalExpressException(
+                esc_html__('Your PayPal session is no longer valid. Please try again.', 'wc-buckaroo-bpe-gateway')
+            );
         }
 
         $padding = (4 - (strlen($parts[0]) % 4)) % 4;
         $json = base64_decode(strtr($parts[0], '-_', '+/') . str_repeat('=', $padding), true);
         $quote = is_string($json) ? json_decode($json, true) : null;
         if (! is_array($quote) || ! isset($quote['expires'], $quote['page'], $quote['total'])) {
-            throw new PaypalExpressException('PayPal quote is invalid');
+            throw new PaypalExpressException(
+                esc_html__('Your PayPal session is no longer valid. Please try again.', 'wc-buckaroo-bpe-gateway')
+            );
         }
         if (! is_numeric($quote['expires']) || (int) $quote['expires'] < time()) {
-            throw new PaypalExpressException('PayPal quote has expired');
+            throw new PaypalExpressException(
+                esc_html__('Your PayPal session has expired. Please try again.', 'wc-buckaroo-bpe-gateway')
+            );
         }
 
         $product_request = $this->on_product_page() ? $this->shipping->get_product_request() : null;
@@ -505,7 +517,9 @@ class PaypalExpressController
         ];
         foreach ($expected as $key => $value) {
             if (! array_key_exists($key, $quote) || $quote[$key] !== $value) {
-                throw new PaypalExpressException('PayPal quote no longer matches the order');
+                throw new PaypalExpressException(
+                    esc_html__('Your cart changed after approving the PayPal payment. Please try again.', 'wc-buckaroo-bpe-gateway')
+                );
             }
         }
 
@@ -532,7 +546,9 @@ class PaypalExpressController
             delete_option($timeout_option);
         }
         if (! add_option($value_option, 1, '', false)) {
-            throw new PaypalExpressException('PayPal quote was already used');
+            throw new PaypalExpressException(
+                esc_html__('This PayPal payment was already submitted.', 'wc-buckaroo-bpe-gateway')
+            );
         }
 
         add_option($timeout_option, time() + (10 * MINUTE_IN_SECONDS), '', false);
@@ -550,7 +566,9 @@ class PaypalExpressController
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Called from send_order(), which verifies the nonce.
         $token = isset($_POST['quote_token']) && is_string($_POST['quote_token']) ? sanitize_text_field(wp_unslash($_POST['quote_token'])) : '';
         if ($token === '') {
-            throw new PaypalExpressException('PayPal quote is required');
+            throw new PaypalExpressException(
+                esc_html__('Your PayPal session is missing. Please try again.', 'wc-buckaroo-bpe-gateway')
+            );
         }
 
         return $token;

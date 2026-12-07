@@ -83,7 +83,7 @@ class Test_KlarnaAuthorizedOrderStatus extends TestCase
         $this->assertSame('processing', $stored->get_status());
         $this->assertSame('yes', $stored->get_meta('buckaroo_is_reserved'));
         $this->assertSame([], KlarnaCaptureAttempt::all($stored), 'Nothing is captured before Completed');
-        $this->assertNotNull($this->findNote($stored, 'Set the order to Completed after shipping to collect the payment.'));
+        $this->assertNotNull($this->findNote($stored, 'Set the order to Completed after shipping to capture the payment.'));
     }
 
     public function test_the_note_says_to_capture_manually_when_automatic_capture_is_off(): void
@@ -135,8 +135,8 @@ class Test_KlarnaAuthorizedOrderStatus extends TestCase
 
         $stored = wc_get_order($order->get_id());
         $this->assertSame('completed', $stored->get_status());
-        $this->assertNull($this->findNote($stored, 'the payment is being collected now'));
-        $this->assertNotNull($this->findNote($stored, 'could not be collected automatically'));
+        $this->assertNull($this->findNote($stored, 'the payment is being captured now'));
+        $this->assertNotNull($this->findNote($stored, 'could not be captured automatically'));
     }
 
     public function test_an_unconfirmed_capture_stays_checkable_after_the_reservation_was_released(): void
@@ -199,7 +199,7 @@ class Test_KlarnaAuthorizedOrderStatus extends TestCase
         $this->assertSame('DATA-REQUEST-KEY', $client->payload['dataRequestKey']);
         $this->assertSame('', $stored->get_meta('buckaroo_is_reserved'));
         $this->assertSame('cancelled', $stored->get_status());
-        $this->assertNotNull($this->findNote($stored, 'released because the order was cancelled'));
+        $this->assertNotNull($this->findNote($stored, 'released because the order was canceled'));
     }
 
     public function test_an_order_that_was_on_hold_before_the_update_is_released_on_cancel(): void

@@ -62,11 +62,11 @@ class BuckarooClient
         $config = get_option('woocommerce_buckaroo_mastersettings_settings', []);
 
         if ($websiteKey === null && empty($config['merchantkey'])) {
-            throw new InvalidArgumentException('Store Key is required.');
+            throw new InvalidArgumentException(__('The Buckaroo Store key is missing. Please contact the shop owner.', 'wc-buckaroo-bpe-gateway'));
         }
 
         if ($secretKey === null && empty($config['secretkey'])) {
-            throw new InvalidArgumentException('Secret key is required.');
+            throw new InvalidArgumentException(__('The Buckaroo Secret key is missing. Please contact the shop owner.', 'wc-buckaroo-bpe-gateway'));
         }
 
         $this->websiteKey = $websiteKey ?? $config['merchantkey'];

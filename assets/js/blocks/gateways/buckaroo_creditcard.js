@@ -111,7 +111,8 @@ function CreditCard({
                     wrapper: '#cc-name-wrapper',
                     config: {
                         id: 'ccname',
-                        placeHolder: 'John Doe',
+                        /* translators: Example cardholder name, shown as placeholder in the card form. */
+                        placeHolder: __('John Doe', 'wc-buckaroo-bpe-gateway'),
                         labelSelector: '#cc-name-label',
                     },
                 },
@@ -138,7 +139,8 @@ function CreditCard({
                     wrapper: '#cc-expiry-wrapper',
                     config: {
                         id: 'expiry',
-                        placeHolder: 'MM / YY',
+                        /* translators: Placeholder for the card expiration date: MM is the month, YY the year. */
+                        placeHolder: __('MM / YY', 'wc-buckaroo-bpe-gateway'),
                         labelSelector: '#cc-expiry-label',
                     },
                 },
@@ -156,7 +158,12 @@ function CreditCard({
             setTimeout(() => setErrorMessage(''), 3000);
         } catch (error) {
             console.error(error);
-            setErrorMessage('This is error message');
+            setErrorMessage(
+                __(
+                    'The card form could not be loaded. Please try again or choose another payment method.',
+                    'wc-buckaroo-bpe-gateway'
+                )
+            );
         }
     }
 
@@ -191,7 +198,10 @@ function CreditCard({
                 if (!sdkClientRef.current) {
                     return {
                         type: emitResponse.responseTypes.FAIL,
-                        errorMessage: __('Failed to initialize Buckaroo hosted fields.', 'wc-buckaroo-bpe-gateway'),
+                        errorMessage: __(
+                            'The card form could not be loaded. Please try again or choose another payment method.',
+                            'wc-buckaroo-bpe-gateway'
+                        ),
                     };
                 }
 
@@ -199,14 +209,19 @@ function CreditCard({
                     await refreshHostedFields();
                     return {
                         type: emitResponse.responseTypes.FAIL,
-                        errorMessage: __('Session expired, please try again.', 'wc-buckaroo-bpe-gateway'),
+                        errorMessage: __(
+                            'Your session has expired. Please reload the page and try again.',
+                            'wc-buckaroo-bpe-gateway'
+                        ),
                     };
                 }
 
                 try {
                     const paymentToken = await sdkClientRef.current.submitSession();
                     if (!paymentToken) {
-                        throw new Error('Failed to get encrypted card data.');
+                        throw new Error(
+                            __('Your card details could not be processed. Please try again.', 'wc-buckaroo-bpe-gateway')
+                        );
                     }
 
                     return {
@@ -222,7 +237,12 @@ function CreditCard({
                     console.error(error);
                     return {
                         type: emitResponse.responseTypes.FAIL,
-                        errorMessage: __(error, 'wc-buckaroo-bpe-gateway'),
+                        errorMessage:
+                            error?.message ||
+                            __(
+                                'Your card details could not be processed. Please try again.',
+                                'wc-buckaroo-bpe-gateway'
+                            ),
                     };
                 }
             });
@@ -241,11 +261,11 @@ function CreditCard({
             )}
             {isEncryptAndSecure && (
                 <div className="buckaroo-hosted-fields">
-                    <HostedField name="name" label={__('Cardholder Name:', 'wc-buckaroo-bpe-gateway')} />
-                    <HostedField name="number" label={__('Card Number:', 'wc-buckaroo-bpe-gateway')} />
+                    <HostedField name="name" label={__('Cardholder name:', 'wc-buckaroo-bpe-gateway')} />
+                    <HostedField name="number" label={__('Card number:', 'wc-buckaroo-bpe-gateway')} />
                     <HostedField
                         name="expiry"
-                        label={__('Expiration Month:', 'wc-buckaroo-bpe-gateway')}
+                        label={__('Expiration date:', 'wc-buckaroo-bpe-gateway')}
                         className="buckaroo-hosted-field--half"
                     />
                     <HostedField

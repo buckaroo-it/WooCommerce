@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { hostedFieldStyling, syncHostedFieldErrors } from '../shared/hosted-field-styling';
 
 class BuckarooCreditCardsHostedFields {
@@ -24,7 +25,12 @@ class BuckarooCreditCardsHostedFields {
             return true;
         } catch (error) {
             console.error('Hosted fields initialization failed:', error);
-            this.showError('Failed to initialize payment form');
+            this.showError(
+                __(
+                    'The card form could not be loaded. Please try again or choose another payment method.',
+                    'wc-buckaroo-bpe-gateway'
+                )
+            );
             return false;
         }
     }
@@ -95,7 +101,8 @@ class BuckarooCreditCardsHostedFields {
                 mount: this.sdkClient.mountCardHolderName,
                 config: {
                     id: 'ccname',
-                    placeHolder: 'John Doe',
+                    /* translators: Example cardholder name, shown as placeholder in the card form. */
+                    placeHolder: __('John Doe', 'wc-buckaroo-bpe-gateway'),
                     labelSelector: `#${this.paymentMethodId}-name-label`,
                 },
             },
@@ -113,7 +120,8 @@ class BuckarooCreditCardsHostedFields {
                 mount: this.sdkClient.mountExpiryDate,
                 config: {
                     id: 'ccexpiry',
-                    placeHolder: 'MM/YY',
+                    /* translators: Placeholder for the card expiration date: MM is the month, YY the year. */
+                    placeHolder: __('MM / YY', 'wc-buckaroo-bpe-gateway'),
                     labelSelector: `#${this.paymentMethodId}-expiry-label`,
                 },
             },
@@ -152,20 +160,32 @@ class BuckarooCreditCardsHostedFields {
             await this.initialize();
         } catch (error) {
             console.error('Token refresh failed:', error);
-            this.showError('Payment form refresh failed');
+            this.showError(
+                __(
+                    'The card form could not be loaded. Please try again or choose another payment method.',
+                    'wc-buckaroo-bpe-gateway'
+                )
+            );
         }
     }
 
     async handleFormSubmit() {
         if (!this.sdkClient) {
-            throw new Error('Payment form not initialized');
+            throw new Error(
+                __(
+                    'The card form could not be loaded. Please try again or choose another payment method.',
+                    'wc-buckaroo-bpe-gateway'
+                )
+            );
         }
 
         if (Date.now() > this.tokenExpiresAt) {
             try {
                 await this.refreshToken();
             } catch (error) {
-                throw new Error('Session expired, please try again');
+                throw new Error(
+                    __('Your session has expired. Please reload the page and try again.', 'wc-buckaroo-bpe-gateway')
+                );
             }
         }
 
@@ -178,7 +198,10 @@ class BuckarooCreditCardsHostedFields {
 
             return true;
         } catch (error) {
-            throw new Error(error.message || 'Invalid payment details');
+            throw new Error(
+                error.message ||
+                    __('Your card details could not be processed. Please try again.', 'wc-buckaroo-bpe-gateway')
+            );
         }
     }
 
@@ -223,7 +246,7 @@ class BuckarooCreditCardsHostedFields {
                             this.form.trigger('submit');
                         })
                         .catch(error => {
-                            this.showError(error);
+                            this.showError(error.message);
                         })
                         .finally(() => {
                             this.isSubmitting = false;

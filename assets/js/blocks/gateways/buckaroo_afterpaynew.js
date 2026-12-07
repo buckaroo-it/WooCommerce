@@ -58,7 +58,7 @@ function AfterPayNew({ onStateChange, methodName, gateway: { customer_type, b2b 
             {billing.country === 'FI' && (
                 <TextField
                     id="buckaroo-afterpaynew-identification-number"
-                    label={__('Identification Number:', 'wc-buckaroo-bpe-gateway')}
+                    label={__('Identification number:', 'wc-buckaroo-bpe-gateway')}
                     maxLength="250"
                     autoComplete="off"
                     onChange={handleChange}

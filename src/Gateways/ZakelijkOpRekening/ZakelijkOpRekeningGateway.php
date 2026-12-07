@@ -98,7 +98,7 @@ class ZakelijkOpRekeningGateway extends AbstractPaymentGateway
         $errors = [];
 
         if ($order->get_billing_country() !== 'NL') {
-            $errors[] = __('Zakelijk op rekening is only available for companies located in The Netherlands.', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('Zakelijk op rekening is only available for companies located in the Netherlands.', 'wc-buckaroo-bpe-gateway');
         }
 
         // The company field of this payment method takes precedence, so the

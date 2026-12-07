@@ -35,7 +35,7 @@ class GooglepayGateway extends AbstractPaymentGateway
     {
         $this->id = 'buckaroo_googlepay';
         $this->title = 'Google Pay';
-        $this->method_description = __("Google's wallet, using the cards saved to a shopper's Google Account.", 'wc-buckaroo-bpe-gateway');
+        $this->method_description = __("Google's wallet, using the cards saved to a customer's Google Account.", 'wc-buckaroo-bpe-gateway');
         $this->has_fields = true;
         $this->method_title = 'Buckaroo Google Pay';
         $this->CustomerCardName = '';
@@ -84,7 +84,7 @@ class GooglepayGateway extends AbstractPaymentGateway
 
         // No order is created for a payload without a wallet token (BTI-1874).
         if (! is_array($this->paymentData) || empty(GooglepayProcessor::walletToken($this->paymentData))) {
-            $this->error_response('Google Pay data is invalid.');
+            $this->error_response($this->invalidDataMessage());
         }
 
         if (
@@ -93,21 +93,21 @@ class GooglepayGateway extends AbstractPaymentGateway
             ! is_array($this->paymentData['billingContact']) ||
             ! is_array($this->paymentData['shippingContact'])
         ) {
-            $this->error_response('Google Pay data is invalid.');
+            $this->error_response($this->invalidDataMessage());
         }
 
         $items = $this->request->inputArray('items');
         if ($items === null || ! is_array($items)) {
-            $this->error_response('Google Pay data is invalid.');
+            $this->error_response($this->invalidDataMessage());
         }
 
         $shipping_method = $this->request->input('selected_shipping_method');
         if ($shipping_method === null || ! is_scalar($shipping_method)) {
-            $this->error_response('Invalid shipping method.');
+            $this->error_response(__('Invalid shipping method.', 'wc-buckaroo-bpe-gateway'));
         }
         $amount = $this->request->input('amount');
         if ($amount === null || ! is_scalar($amount)) {
-            $this->error_response('Invalid amount.');
+            $this->error_response(__('Invalid amount.', 'wc-buckaroo-bpe-gateway'));
         }
         if (
             count(
@@ -117,7 +117,7 @@ class GooglepayGateway extends AbstractPaymentGateway
                 )
             )
         ) {
-            $this->error_response('Invalid shipping address format.');
+            $this->error_response(__('Invalid shipping address format.', 'wc-buckaroo-bpe-gateway'));
         }
         if (
             count(
@@ -127,7 +127,7 @@ class GooglepayGateway extends AbstractPaymentGateway
                 )
             )
         ) {
-            $this->error_response('Invalid billing address format.');
+            $this->error_response(__('Invalid billing address format.', 'wc-buckaroo-bpe-gateway'));
         }
 
         $walletLocation = self::walletLocation($this->paymentData['billingContact'], $this->paymentData['shippingContact']);
@@ -193,6 +193,15 @@ class GooglepayGateway extends AbstractPaymentGateway
                 'status' => 'fail',
                 'message' => ExpressCheckoutException::plainText((string) $errorMessage),
             ]
+        );
+    }
+
+    private function invalidDataMessage(): string
+    {
+        return sprintf(
+            /* translators: %s: Wallet name, such as Apple Pay or Google Pay. */
+            __('%s data is invalid.', 'wc-buckaroo-bpe-gateway'),
+            'Google Pay'
         );
     }
 
@@ -270,7 +279,13 @@ class GooglepayGateway extends AbstractPaymentGateway
             $this->reserveExpressStock($order);
 
             // The express order is created pending, so the note is added directly (BTI-1880).
-            $order->add_order_note('Order created using Google Pay');
+            $order->add_order_note(
+                sprintf(
+                    /* translators: %s: Wallet name, such as Apple Pay or Google Pay. */
+                    __('Order created using %s.', 'wc-buckaroo-bpe-gateway'),
+                    'Google Pay'
+                )
+            );
             wc_update_coupon_usage_counts($order->get_id());
         } catch (Throwable $e) {
             Logger::log(__METHOD__ . '|fail|', $e->getMessage());
@@ -386,13 +401,29 @@ class GooglepayGateway extends AbstractPaymentGateway
                 'merchant_guid' => [
                     'title' => __('Gateway Merchant ID', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'text',
-                    'description' => __('Your Buckaroo Gateway merchant ID, found in Buckaroo Plaza → Services → <a href="https://plaza.buckaroo.nl/Configuration/GooglePay" target="_blank" rel="noopener">Google Pay</a>.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => wp_kses(
+                        sprintf(
+                            /* translators: 1: Opening link tag, 2: Closing link tag. */
+                            __('Your Buckaroo Gateway Merchant ID, found in Buckaroo Plaza → Services → %1$sGoogle Pay%2$s.', 'wc-buckaroo-bpe-gateway'),
+                            '<a href="https://plaza.buckaroo.nl/Configuration/GooglePay" target="_blank" rel="noopener">',
+                            '</a>'
+                        ),
+                        ['a' => ['href' => [], 'target' => [], 'rel' => []]]
+                    ),
                     'default' => '0',
                 ],
                 'google_merchant_id' => [
                     'title' => __('Google Merchant ID', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'text',
-                    'description' => __('Your Google Merchant ID, found in the <a href="https://pay.google.com/business/console" target="_blank" rel="noopener">Google Pay & Wallet Console</a> (e.g. BCR2DN4T...). Required for live payments.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => wp_kses(
+                        sprintf(
+                            /* translators: 1: Opening link tag, 2: Closing link tag. */
+                            __('Your Google Merchant ID, found in the %1$sGoogle Pay & Wallet Console%2$s (e.g. BCR2DN4T...). Required for live payments.', 'wc-buckaroo-bpe-gateway'),
+                            '<a href="https://pay.google.com/business/console" target="_blank" rel="noopener">',
+                            '</a>'
+                        ),
+                        ['a' => ['href' => [], 'target' => [], 'rel' => []]]
+                    ),
                     'default' => '',
                 ],
             ],
@@ -402,7 +433,7 @@ class GooglepayGateway extends AbstractPaymentGateway
                 'button_style' => [
                     'title' => __('Button style', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'select',
-                    'description' => __('Colour of the express button as the customer sees it.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => __('Color of the express button as the customer sees it.', 'wc-buckaroo-bpe-gateway'),
                     'options' => [
                         'black' => __('Black', 'wc-buckaroo-bpe-gateway'),
                         'white' => __('White', 'wc-buckaroo-bpe-gateway'),
@@ -414,12 +445,19 @@ class GooglepayGateway extends AbstractPaymentGateway
                     'type' => 'select',
                     'description' => __('Wording Google shows on the button, next to the Google Pay mark.', 'wc-buckaroo-bpe-gateway'),
                     'options' => [
+                        /* translators: Wallet button type: button shows only the logo, no text. */
                         'plain' => __('Plain', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Wallet button type; text shown before the Google Pay/PayPal logo. */
                         'pay' => __('Pay with', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Google Pay button type; text shown before the Google Pay logo. */
                         'buy' => __('Buy with', 'wc-buckaroo-bpe-gateway'),
-                        'checkout' => __('Checkout with', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Google Pay button type; text shown before the Google Pay logo. */
+                        'checkout' => __('Check out with', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Google Pay button type; text shown before the Google Pay logo. */
                         'order' => __('Order with', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Google Pay button type; text shown before the Google Pay logo. */
                         'book' => __('Book with', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Google Pay button type; text shown before the Google Pay logo. */
                         'subscribe' => __('Subscribe with', 'wc-buckaroo-bpe-gateway'),
                     ],
                     // Not Plain: existing shops keep the button they already show.

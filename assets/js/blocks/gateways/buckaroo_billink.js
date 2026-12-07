@@ -29,7 +29,7 @@ function Billink({ onStateChange, methodName, billing }) {
             <CoCField methodName={methodName} handleChange={handleChange} />
             <TextField
                 id={`${methodName}-vatnumber`}
-                label={__('VAT-number:', 'wc-buckaroo-bpe-gateway')}
+                label={__('VAT number:', 'wc-buckaroo-bpe-gateway')}
                 maxLength="250"
                 autoComplete="off"
                 onChange={handleChange}

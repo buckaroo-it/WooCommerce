@@ -13,10 +13,10 @@ class SepaDirectDebitGateway extends AbstractPaymentGateway
     public function __construct()
     {
         $this->id = 'buckaroo_sepadirectdebit';
-        $this->title = 'SEPA Direct Debit';
+        $this->title = __('SEPA Direct Debit', 'wc-buckaroo-bpe-gateway');
         $this->method_description = __("One-off collection from the customer's bank account via a SEPA mandate.", 'wc-buckaroo-bpe-gateway');
         $this->has_fields = false;
-        $this->method_title = 'Buckaroo SEPA Direct Debit';
+        $this->method_title = 'Buckaroo ' . __('SEPA Direct Debit', 'wc-buckaroo-bpe-gateway');
         $this->setIcon('svg/sepa-directdebit.svg');
 
         parent::__construct();
@@ -42,11 +42,11 @@ class SepaDirectDebitGateway extends AbstractPaymentGateway
             $this->request->input('buckaroo-sepadirectdebit-accountname') === null ||
             $iban === null
         ) {
-            wc_add_notice(__('Please fill in all required fields', 'wc-buckaroo-bpe-gateway'), 'error');
+            wc_add_notice(__('Please fill in all required fields.', 'wc-buckaroo-bpe-gateway'), 'error');
         }
         $GLOBALS['plugin_id'] = $this->plugin_id . $this->id . '_settings';
         if (! $this->isIBAN($iban)) {
-            wc_add_notice(__('Wrong IBAN number', 'wc-buckaroo-bpe-gateway'), 'error');
+            wc_add_notice(__('Please enter a valid IBAN.', 'wc-buckaroo-bpe-gateway'), 'error');
         }
 
         parent::validate_fields();

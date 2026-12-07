@@ -125,19 +125,35 @@ class PaypalGateway extends AbstractPaymentGateway
                 'express_merchant_id' => [
                     'title' => __('Merchant ID', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'text',
-                    'description' => __('Found in PayPal → <a href="https://www.paypal.com/businessmanage/account/aboutBusiness" target="_blank" rel="noopener">Business information</a>. Required for PayPal Express in live mode.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => wp_kses(
+                        sprintf(
+                            /* translators: 1: Opening link tag, 2: Closing link tag. */
+                            __('Found in PayPal → %1$sBusiness information%2$s. Required for PayPal Express in live mode.', 'wc-buckaroo-bpe-gateway'),
+                            '<a href="https://www.paypal.com/businessmanage/account/aboutBusiness" target="_blank" rel="noopener">',
+                            '</a>'
+                        ),
+                        ['a' => ['href' => [], 'target' => [], 'rel' => []]]
+                    ),
                 ],
             ],
             'secondary_credentials' => [
                 'sandbox_credentials_title' => [
                     'title' => __('Sandbox credentials', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'title',
-                    'description' => __('Used only when Transaction mode is set to Test. The PayPal sandbox client ids are managed by the Buckaroo plugin. The sandbox merchant ID is optional.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => __('Used only when "Transaction mode" is set to "Test". The PayPal sandbox client IDs are managed by the Buckaroo plugin. The sandbox merchant ID is optional.', 'wc-buckaroo-bpe-gateway'),
                 ],
                 'express_sandbox_merchant_id' => [
                     'title' => __('Sandbox merchant ID', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'text',
-                    'description' => __('Used in Test mode. Found in PayPal sandbox → <a href="https://www.sandbox.paypal.com/businessmanage/account/aboutBusiness" target="_blank" rel="noopener">Business information</a>.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => wp_kses(
+                        sprintf(
+                            /* translators: 1: Opening link tag, 2: Closing link tag. */
+                            __('Used in test mode. Found in PayPal sandbox → %1$sBusiness information%2$s.', 'wc-buckaroo-bpe-gateway'),
+                            '<a href="https://www.sandbox.paypal.com/businessmanage/account/aboutBusiness" target="_blank" rel="noopener">',
+                            '</a>'
+                        ),
+                        ['a' => ['href' => [], 'target' => [], 'rel' => []]]
+                    ),
                 ],
             ],
             'placements' => ['product', 'cart', 'checkout'],
@@ -146,9 +162,9 @@ class PaypalGateway extends AbstractPaymentGateway
                 'button_style' => [
                     'title' => __('Button style', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'select',
-                    'description' => __('Colour of the express button as the customer sees it.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => __('Color of the express button as the customer sees it.', 'wc-buckaroo-bpe-gateway'),
                     'options' => [
-                        'gold' => __('Gold (standard)', 'wc-buckaroo-bpe-gateway'),
+                        'gold' => __('Gold (default)', 'wc-buckaroo-bpe-gateway'),
                         'blue' => __('Blue', 'wc-buckaroo-bpe-gateway'),
                         'silver' => __('Silver', 'wc-buckaroo-bpe-gateway'),
                         'white' => __('White', 'wc-buckaroo-bpe-gateway'),
@@ -161,9 +177,12 @@ class PaypalGateway extends AbstractPaymentGateway
                     'type' => 'select',
                     'description' => __('Wording PayPal shows on the button, next to the PayPal mark.', 'wc-buckaroo-bpe-gateway'),
                     'options' => [
+                        /* translators: Wallet button type: button shows only the logo, no text. */
                         'paypal' => __('Plain', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: PayPal button type; PayPal's own "Checkout" button wording. */
                         'checkout' => __('Checkout', 'wc-buckaroo-bpe-gateway'),
                         'buynow' => __('Buy now', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Wallet button type; text shown before the Google Pay/PayPal logo. */
                         'pay' => __('Pay with', 'wc-buckaroo-bpe-gateway'),
                     ],
                     'default' => 'paypal',
@@ -186,9 +205,9 @@ class PaypalGateway extends AbstractPaymentGateway
             ],
             'behaviour' => [
                 'sellerprotection' => [
-                    'title' => __('Seller protection', 'wc-buckaroo-bpe-gateway'),
+                    'title' => __('PayPal Seller Protection', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'select',
-                    'description' => __('Sends the customer address to PayPal, needed for seller protection.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => __('Sends the customer\'s address to PayPal, needed for PayPal Seller Protection.', 'wc-buckaroo-bpe-gateway'),
                     'options' => [
                         'TRUE' => __('Yes', 'wc-buckaroo-bpe-gateway'),
                         'FALSE' => __('No', 'wc-buckaroo-bpe-gateway'),

@@ -60,7 +60,7 @@ class OrderActions
                 [
                     'errors' => [
                         'error_capture' => [
-                            [esc_html__('Invalid security token. Please reload the page and try again.', 'wc-buckaroo-bpe-gateway')],
+                            [__('Invalid security token. Please reload the page and try again.', 'wc-buckaroo-bpe-gateway')],
                         ],
                     ],
                 ]
@@ -72,7 +72,7 @@ class OrderActions
                 [
                     'errors' => [
                         'error_capture' => [
-                            [esc_html__('You are not allowed to capture this order.', 'wc-buckaroo-bpe-gateway')],
+                            [__('You are not allowed to capture this order.', 'wc-buckaroo-bpe-gateway')],
                         ],
                     ],
                 ]
@@ -84,7 +84,7 @@ class OrderActions
                 [
                     'errors' => [
                         'error_capture' => [
-                            [esc_html__('A valid order number is required', 'wc-buckaroo-bpe-gateway')],
+                            [__('A valid order number is required', 'wc-buckaroo-bpe-gateway')],
                         ],
                     ],
                 ]
@@ -98,7 +98,7 @@ class OrderActions
                 [
                     'errors' => [
                         'error_capture' => [
-                            [esc_html__('A valid order number is required', 'wc-buckaroo-bpe-gateway')],
+                            [__('A valid order number is required', 'wc-buckaroo-bpe-gateway')],
                         ],
                     ],
                 ]
@@ -110,7 +110,7 @@ class OrderActions
                 [
                     'errors' => [
                         'error_capture' => [
-                            [esc_html__('You are not allowed to capture this order.', 'wc-buckaroo-bpe-gateway')],
+                            [__('You are not allowed to capture this order.', 'wc-buckaroo-bpe-gateway')],
                         ],
                     ],
                 ]
@@ -124,7 +124,7 @@ class OrderActions
                 [
                     'errors' => [
                         'error_capture' => [
-                            [esc_html__('Could not resolve a Buckaroo gateway for this order. The order may have been created with an older version of the plugin.', 'wc-buckaroo-bpe-gateway')],
+                            [__('Could not resolve a Buckaroo gateway for this order. The order may have been created with an older version of the plugin.', 'wc-buckaroo-bpe-gateway')],
                         ],
                     ],
                 ]
@@ -141,7 +141,7 @@ class OrderActions
             [
                 'errors' => [
                     'error_capture' => [
-                        [esc_html__('This order is not in a capturable state.', 'wc-buckaroo-bpe-gateway')],
+                        [__('This order is not in a capturable state.', 'wc-buckaroo-bpe-gateway')],
                     ],
                 ],
             ]
@@ -257,6 +257,7 @@ class OrderActions
                 ? [] : WC_Tax::get_rates($gateway_feetax, $cart->get_customer())
         );
 
+        /* translators: Name of the fee line, stored in orders. Do not change an existing translation, or fees on earlier orders are no longer recognised. */
         $feedName = __('Payment fee', 'wc-buckaroo-bpe-gateway');
         $feedId = sanitize_title($feedName);
 

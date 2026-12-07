@@ -127,7 +127,7 @@ function BuckarooGooglepayCheckout({
             if (!tokenRef.current) {
                 return {
                     type: emitResponse.responseTypes.ERROR,
-                    message: __('Google Pay authorisation was not completed.', 'wc-buckaroo-bpe-gateway'),
+                    message: __('Google Pay authorization was not completed.', 'wc-buckaroo-bpe-gateway'),
                 };
             }
 

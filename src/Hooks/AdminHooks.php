@@ -66,22 +66,22 @@ class AdminHooks
         );
         add_submenu_page(
             'admin.php?page=wc-settings&tab=buckaroo_settings',
-            esc_html__('Payment Methods', 'wc-buckaroo-bpe-gateway'),
-            esc_html__('Payment Methods', 'wc-buckaroo-bpe-gateway'),
+            esc_html__('Payment methods', 'wc-buckaroo-bpe-gateway'),
+            esc_html__('Payment methods', 'wc-buckaroo-bpe-gateway'),
             'manage_options',
             'admin.php?page=wc-settings&tab=buckaroo_settings&section=methods'
         );
         add_submenu_page(
             'admin.php?page=wc-settings&tab=buckaroo_settings',
-            esc_html__('Verification Settings', 'wc-buckaroo-bpe-gateway'),
-            esc_html__('Verification Settings', 'wc-buckaroo-bpe-gateway'),
+            esc_html__('Verification settings', 'wc-buckaroo-bpe-gateway'),
+            esc_html__('Verification settings', 'wc-buckaroo-bpe-gateway'),
             'manage_options',
             'admin.php?page=wc-settings&tab=buckaroo_settings&section=verification'
         );
         add_submenu_page(
             'admin.php?page=wc-settings&tab=buckaroo_settings',
-            esc_html__('Advanced Settings', 'wc-buckaroo-bpe-gateway'),
-            esc_html__('Advanced Settings', 'wc-buckaroo-bpe-gateway'),
+            esc_html__('Advanced settings', 'wc-buckaroo-bpe-gateway'),
+            esc_html__('Advanced settings', 'wc-buckaroo-bpe-gateway'),
             'manage_options',
             'admin.php?page=wc-settings&tab=buckaroo_settings&section=advanced'
         );
@@ -109,7 +109,7 @@ class AdminHooks
         if (get_transient(get_current_user_id() . 'buckaroo_require_woocommerce')) {
             delete_transient(get_current_user_id() . 'buckaroo_require_woocommerce');
             echo '<div class="notice notice-error"><p>' . esc_html__(
-                'Buckaroo BPE requires WooCommerce to be installed and active',
+                'Buckaroo Payments for WooCommerce requires WooCommerce to be installed and active.',
                 'wc-buckaroo-bpe-gateway'
             ) . '</p></div>';
         }

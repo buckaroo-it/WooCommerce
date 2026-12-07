@@ -105,7 +105,7 @@ class CreditCardGateway extends AbstractPaymentGateway
         if (! is_string($issuer) || trim($issuer) === '') {
             wc_add_notice(__('Select a credit or debit card.', 'wc-buckaroo-bpe-gateway'), 'error');
         } elseif ($this->getSubmittedCardIssuer() === null) {
-            wc_add_notice(__('A valid credit card is required.', 'wc-buckaroo-bpe-gateway'), 'error');
+            wc_add_notice(__('Select a valid credit or debit card.', 'wc-buckaroo-bpe-gateway'), 'error');
         }
 
         if ($this->usesHostedFields()) {
@@ -172,8 +172,8 @@ class CreditCardGateway extends AbstractPaymentGateway
     public function setParameters()
     {
         $this->id = self::GATEWAY_ID;
-        $this->title = 'Credit and debit card';
-        $this->method_title = 'Buckaroo Credit and debit card';
+        $this->title = __('Credit and debit card', 'wc-buckaroo-bpe-gateway');
+        $this->method_title = 'Buckaroo ' . __('Credit and debit card', 'wc-buckaroo-bpe-gateway');
     }
 
     /**
@@ -234,7 +234,7 @@ class CreditCardGateway extends AbstractPaymentGateway
             'maestro' => 'Maestro',
             'mastercard' => 'Mastercard',
             'nexi' => 'Nexi',
-            'postepay' => 'PostePay',
+            'postepay' => 'Postepay',
             'visa' => 'Visa',
             'visaelectron' => 'Visa Electron',
             'vpay' => 'Vpay',
@@ -282,7 +282,7 @@ class CreditCardGateway extends AbstractPaymentGateway
     }
 
     /**
-     * Cards picked under "Show separate in checkout", enabled or not yet: a
+     * Cards picked under "Show separately in checkout", enabled or not yet: a
      * card picked in a save is only enabled on the next request.
      */
     private function getPickedSeparateCards(): array
@@ -347,9 +347,9 @@ class CreditCardGateway extends AbstractPaymentGateway
         }
 
         return sprintf(
-            /* translators: %s: Comma-separated links to the settings of each card. */
-            esc_html__('Separate cards with a different transaction mode: %s. Each card shown separately in the checkout processes payments in its own transaction mode, not the one on this page. Open a card to change it.', 'wc-buckaroo-bpe-gateway'),
-            implode(', ', $links)
+            /* translators: %s: List of links to the settings of each card. */
+            esc_html__('Cards shown separately in the checkout use their own transaction mode, not the one on this page. These cards use a different transaction mode: %s. Open a card to change it.', 'wc-buckaroo-bpe-gateway'),
+            wp_sprintf_l('%l', $links)
         );
     }
 
@@ -378,22 +378,24 @@ class CreditCardGateway extends AbstractPaymentGateway
         $this->form_fields['creditcardmethod'] = [
             'title' => __('Credit and debit card method', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Redirect user to Buckaroo or enter credit or debit card information (directly) inline in the checkout. SSL is required to enable inline credit or debit card information.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Redirect customers to Buckaroo, or let them enter their card details directly in the checkout. Entering card details in the checkout requires SSL.', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'redirect' => 'Redirect',
-                'encrypt' => 'Inline (Hosted Fields)',
+                /* translators: Card method option: customers are redirected to Buckaroo to enter their card details. */
+                'redirect' => __('Redirect', 'wc-buckaroo-bpe-gateway'),
+                /* translators: Card method option: customers enter their card details in the checkout. Hosted Fields is a Buckaroo product name. */
+                'encrypt' => __('Inline (Hosted Fields)', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'redirect',
-            'desc_tip' => __('Check with Buckaroo whether Client Side Encryption is enabled, otherwise transactions will fail. If in doubt, please contact us.', 'wc-buckaroo-bpe-gateway'),
+            'desc_tip' => __('Check with Buckaroo whether Hosted Fields is enabled for your account, otherwise transactions will fail. If in doubt, contact Buckaroo support.', 'wc-buckaroo-bpe-gateway'),
 
         ];
         $this->form_fields['creditcardpayauthorize'] = [
             'title' => __('Credit and debit card flow', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Choose to execute Pay or Capture call', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Choose whether payments are captured immediately (Pay) or authorized first and captured later (Authorize).', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'pay' => 'Pay',
-                'authorize' => 'Authorize',
+                'pay' => _x('Pay', 'payment flow option', 'wc-buckaroo-bpe-gateway'),
+                'authorize' => _x('Authorize', 'payment flow option', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'pay',
         ];
@@ -403,7 +405,7 @@ class CreditCardGateway extends AbstractPaymentGateway
             'description' => wp_kses(
                 sprintf(
                     /* translators: 1: opening link to Token registration, 2: closing link. */
-                    __('Enter your Hosted Fields Client ID. Create or look up your credentials in Buckaroo Plaza under Configuration > %1$sToken registration%2$s.', 'wc-buckaroo-bpe-gateway'),
+                    __('Enter your Hosted Fields Client ID. Create or look up your credentials in Buckaroo Plaza under Configuration → %1$sToken registration%2$s.', 'wc-buckaroo-bpe-gateway'),
                     sprintf('<a href="%s" target="_blank" rel="noopener noreferrer">', esc_url('https://plaza.buckaroo.nl/Configuration/TokenApi/Applications')),
                     '</a>'
                 ),
@@ -416,7 +418,7 @@ class CreditCardGateway extends AbstractPaymentGateway
             'description' => wp_kses(
                 sprintf(
                     /* translators: 1: opening link to Token registration, 2: closing link. */
-                    __('Enter your Hosted Fields Client Secret. Create or look up your credentials in Buckaroo Plaza under Configuration > %1$sToken registration%2$s.', 'wc-buckaroo-bpe-gateway'),
+                    __('Enter your Hosted Fields Client Secret. Create or look up your credentials in Buckaroo Plaza under Configuration → %1$sToken registration%2$s.', 'wc-buckaroo-bpe-gateway'),
                     sprintf('<a href="%s" target="_blank" rel="noopener noreferrer">', esc_url('https://plaza.buckaroo.nl/Configuration/TokenApi/Applications')),
                     '</a>'
                 ),
@@ -424,17 +426,18 @@ class CreditCardGateway extends AbstractPaymentGateway
             ),
         ];
         $this->form_fields['AllowedProvider'] = [
-            'title' => __('Allowed provider', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Allowed card providers', 'wc-buckaroo-bpe-gateway'),
             'type' => 'multiselect',
             'options' => $this->getAllCards(),
-            'description' => __('Select which credit or debit card providers will be visible to customer', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Select which credit or debit card providers are shown to customers.', 'wc-buckaroo-bpe-gateway'),
             'default' => array_keys($this->getCardsList()),
         ];
         $this->form_fields[self::SHOW_IN_CHECKOUT_FIELD] = [
-            'title' => __('Show separate in checkout', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Show separately in checkout', 'wc-buckaroo-bpe-gateway'),
             'type' => 'multiselect',
+            /* translators: Option: no card is shown separately in the checkout. */
             'options' => array_merge(['' => __('None', 'wc-buckaroo-bpe-gateway')], $this->getAllCards()),
-            'description' => __('Select which credit or debit card providers will be shown separately in the checkout', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Select which credit or debit card providers will be shown separately in the checkout.', 'wc-buckaroo-bpe-gateway'),
             'default' => [],
         ];
     }

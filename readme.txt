@@ -162,6 +162,18 @@ Adds support for High-Performance Order Storage. Existing orders are updated aut
 
 For release notes of earlier versions, see the [releases on GitHub](https://github.com/buckaroo-it/WooCommerce/releases).
 
+= 4.12.0 =
+
+Improvements & new features
+
+BTI-1511 All texts in the checkout, settings, order notes and emails can be translated, including the Apple Pay, Google Pay and card payment scripts
+BTI-1511 The Dutch, German, French and Spanish translations have been reviewed and completed, and a British English translation has been added; German and Spanish now use the informal form, as WordPress and WooCommerce do
+BTI-1511 The translations included with the plugin are used first; language packs from translate.wordpress.org only fill in missing texts, and the plugin no longer copies its language files to wp-content/languages on updates
+
+Bug fixes
+
+BTI-1511 The Apple Pay payment sheet showed the Dutch label "Totaal" in every language
+
 = 4.11.1 =
 
 Improvements & new features

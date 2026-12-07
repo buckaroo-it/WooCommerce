@@ -266,6 +266,7 @@ class RefundAction
         $refund = wc_create_refund(
             [
                 'amount' => RefundLedger::formatCents($cents),
+                /* translators: Reason saved on a WooCommerce refund created from a Buckaroo push. */
                 'reason' => __('Refunded', 'wc-buckaroo-bpe-gateway'),
                 'order_id' => $order->get_id(),
                 'line_items' => [],
@@ -394,13 +395,21 @@ class RefundAction
 
         $this->order->add_order_note(
             sprintf(
-                /* translators: %s: Buckaroo transaction ID. */
-                __('Refund failed for transaction ID: %s', 'wc-buckaroo-bpe-gateway'),
-                $this->order->get_transaction_id()
-            ) . " \n" . $transactionResponse->getSomeError()
+                /* translators: 1: Buckaroo transaction ID, 2: Error message. */
+                __('Refund failed for transaction ID %1$s: %2$s', 'wc-buckaroo-bpe-gateway'),
+                $this->order->get_transaction_id(),
+                $transactionResponse->getSomeError()
+            )
         );
 
-        return new WP_Error('error_refund', __('Refund failed: ', 'wc-buckaroo-bpe-gateway') . $transactionResponse->getSomeError());
+        return new WP_Error(
+            'error_refund',
+            sprintf(
+                /* translators: %s: Error message from Buckaroo. */
+                __('Refund failed: %s', 'wc-buckaroo-bpe-gateway'),
+                $transactionResponse->getSomeError()
+            )
+        );
     }
 
     private function recordAcceptedRefund(TransactionResponse $transactionResponse, ?string $reservationId, string $state): void

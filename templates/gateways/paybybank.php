@@ -82,7 +82,7 @@ checked
         </div>
         <div class="bk-paybybank-toggle-list">
             <div class="bk-toggle-wrap">
-                <div class="bk-toggle-text" text-less="<?php esc_html_e('Less banks', 'wc-buckaroo-bpe-gateway'); ?>" text-more="<?php esc_html_e('More banks', 'wc-buckaroo-bpe-gateway'); ?>">
+                <div class="bk-toggle-text" text-less="<?php esc_attr_e('Fewer banks', 'wc-buckaroo-bpe-gateway'); ?>" text-more="<?php esc_attr_e('More banks', 'wc-buckaroo-bpe-gateway'); ?>">
                     <?php esc_html_e('More banks', 'wc-buckaroo-bpe-gateway'); ?>
                 </div>
                 <div class="bk-toggle bk-toggle-down"></div>

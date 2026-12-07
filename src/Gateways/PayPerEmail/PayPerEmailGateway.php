@@ -79,7 +79,7 @@ class PayPerEmailGateway extends AbstractPaymentGateway
     {
         if ($this->isVisibleOnFrontend()) {
             if ($this->request->input('buckaroo-payperemail-gender') === null) {
-                wc_add_notice(__('Please select gender', 'wc-buckaroo-bpe-gateway'), 'error');
+                wc_add_notice(__('Please select your gender.', 'wc-buckaroo-bpe-gateway'), 'error');
             }
 
             $gender = $this->request->input('buckaroo-payperemail-gender');
@@ -89,11 +89,11 @@ class PayPerEmailGateway extends AbstractPaymentGateway
             }
 
             if ($this->request->input('buckaroo-payperemail-firstname') === null) {
-                wc_add_notice(__('Please enter firstname', 'wc-buckaroo-bpe-gateway'), 'error');
+                wc_add_notice(__('Please enter a first name.', 'wc-buckaroo-bpe-gateway'), 'error');
             }
 
             if ($this->request->input('buckaroo-payperemail-lastname') === null) {
-                wc_add_notice(__('Please enter lastname', 'wc-buckaroo-bpe-gateway'), 'error');
+                wc_add_notice(__('Please enter a last name.', 'wc-buckaroo-bpe-gateway'), 'error');
             }
         }
 
@@ -117,9 +117,9 @@ class PayPerEmailGateway extends AbstractPaymentGateway
         parent::init_form_fields();
 
         $this->form_fields['show_PayPerEmail_frontend'] = [
-            'title' => __('Show on Checkout page', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Show on checkout page', 'wc-buckaroo-bpe-gateway'),
             'type' => 'checkbox',
-            'description' => __('Show PayPerEmail on Checkout page', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Show PayPerEmail on the checkout page', 'wc-buckaroo-bpe-gateway'),
             'default' => 'no',
         ];
 
@@ -146,14 +146,14 @@ class PayPerEmailGateway extends AbstractPaymentGateway
         ];
 
         $this->form_fields['expirationDate'] = [
-            'title' => __('Due date (in days)', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Expires after (days)', 'wc-buckaroo-bpe-gateway'),
             'type' => 'text',
-            'description' => __('The expiration date for the paylink.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Number of days before the PayLink expires.', 'wc-buckaroo-bpe-gateway'),
             'default' => '',
         ];
 
         $this->form_fields['paymentmethodppe'] = [
-            'title' => __('Allowed methods', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Allowed payment methods', 'wc-buckaroo-bpe-gateway'),
             'type' => 'multiselect',
             'options' => [
                 'amex' => 'American Express',
@@ -161,21 +161,21 @@ class PayPerEmailGateway extends AbstractPaymentGateway
                 'cartebleuevisa' => 'Carte Bleue',
                 'dankort' => 'Dankort',
                 'mastercard' => 'Mastercard',
-                'postepay' => 'PostePay',
+                'postepay' => 'Postepay',
                 'visa' => 'Visa',
                 'visaelectron' => 'Visa Electron',
                 'vpay' => 'Vpay',
                 'maestro' => 'Maestro',
                 'bancontactmrcash' => 'Bancontact',
-                'transfer' => 'Bank Transfer',
-                'giftcard' => 'Giftcards',
+                'transfer' => __('Bank transfer', 'wc-buckaroo-bpe-gateway'),
+                'giftcard' => __('Gift cards', 'wc-buckaroo-bpe-gateway'),
                 'ideal' => 'iDEAL | Wero',
                 'paypal' => 'PayPal',
-                'sepadirectdebit' => 'SEPA Direct Debit',
+                'sepadirectdebit' => __('SEPA Direct Debit', 'wc-buckaroo-bpe-gateway'),
                 'belfius' => 'Belfius',
                 'Przelewy24' => 'Przelewy24',
             ],
-            'description' => __('Select which methods appear to the customer', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Select which payment methods are shown to the customer.', 'wc-buckaroo-bpe-gateway'),
             'default' => ['amex', 'cartebancaire', 'cartebleuevisa', 'dankort', 'mastercard', 'postepay', 'visa', 'visaelectron', 'vpay', 'maestro', 'bancontactmrcash', 'transfer', 'giftcard', 'ideal', 'paypal', 'sepadirectdebit', 'belfius', 'Przelewy24'],
         ];
     }
@@ -360,7 +360,7 @@ class PayPerEmailGateway extends AbstractPaymentGateway
                         ),
                         'icon' => 'email',
                         'tooltip' => __('Send a PayPerEmail', 'wc-buckaroo-bpe-gateway'),
-                        'label' => __('P1', 'wc-buckaroo-bpe-gateway'),
+                        'label' => __('Send a PayPerEmail', 'wc-buckaroo-bpe-gateway'),
                         'enabled' => $this->canSendPayPerEmail($order),
                     ],
                     [
@@ -370,7 +370,7 @@ class PayPerEmailGateway extends AbstractPaymentGateway
                         ),
                         'icon' => 'link',
                         'tooltip' => __('Create PayLink', 'wc-buckaroo-bpe-gateway'),
-                        'label' => __('P1', 'wc-buckaroo-bpe-gateway'),
+                        'label' => __('Create PayLink', 'wc-buckaroo-bpe-gateway'),
                         'enabled' => $this->canSendPayLink($order),
                     ],
                 ];

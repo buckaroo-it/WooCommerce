@@ -111,7 +111,7 @@ class PushProcessor
                             $order->add_order_note(
                                 sprintf(
                                     /* translators: 1: Paid amount, 2: Order status. */
-                                    __('Received Buckaroo payment push notification of %1$s for an order with status %2$s. The order status was not changed.', 'wc-buckaroo-bpe-gateway'),
+                                    __('Received a Buckaroo payment push of %1$s for an order with status %2$s. The order status was not changed.', 'wc-buckaroo-bpe-gateway'),
                                     wc_price($paidAmount),
                                     wc_get_order_status_name($order->get_status())
                                 )
@@ -160,11 +160,14 @@ class PushProcessor
                         $order->payment_complete($transaction);
                     }
 
-                    $message = 'Received Buckaroo payment push notification.<br>';
-                    $message .= 'Paid amount: ' . wc_price($paidAmount);
-                    $message .= '<br>Total amount paid (incl. previous payments): ' . wc_price($totalPaid);
-                    $message .= '<br>Order total: ' . wc_price($orderAmount);
-                    $message .= '<br>Open amount: ' . wc_price($orderAmount - $totalPaid);
+                    $message = sprintf(
+                        /* translators: 1: Paid amount, 2: Total amount paid, 3: Order total, 4: Open amount. Keep the <br> line breaks. */
+                        __('Received a Buckaroo payment push.<br>Paid amount: %1$s<br>Total amount paid (incl. previous payments): %2$s<br>Order total: %3$s<br>Open amount: %4$s', 'wc-buckaroo-bpe-gateway'),
+                        wc_price($paidAmount),
+                        wc_price($totalPaid),
+                        wc_price($orderAmount),
+                        wc_price($orderAmount - $totalPaid)
+                    );
 
                     if ($paidAmount > 0) {
                         $order->add_order_note($message);
@@ -359,13 +362,13 @@ class PushProcessor
 
                 if ($creditcardProvider) {
                     $order->set_payment_method('buckaroo_creditcard');
-                    $order->set_payment_method_title('Creditcards');
+                    $order->set_payment_method_title(__('Credit and debit card', 'wc-buckaroo-bpe-gateway'));
                     $order->update_meta_data('_payment_method_transaction', $responseParser->getPaymentMethod());
                     $order->update_meta_data('_wc_order_payment_issuer', $responseParser->getPaymentMethod());
                 } else {
                     $order->set_payment_method('buckaroo_' . strtolower($responseParser->getPaymentMethod()));
                     $order->set_payment_method_title(
-                        'PayperEmail' . ($responseParser->getPaymentMethod() !== 'payperemail' ? ' + ' . $responseParser->getPaymentMethod() : '')
+                        'PayPerEmail' . ($responseParser->getPaymentMethod() !== 'payperemail' ? ' + ' . $responseParser->getPaymentMethod() : '')
                     );
                     $order->update_meta_data('_payment_method_transaction', $responseParser->getPaymentMethod());
                 }
@@ -521,15 +524,9 @@ class PushProcessor
 
                 if ($responseParser->get('coreStatus') == BuckarooTransactionStatus::STATUS_CANCELLED) {
                     Logger::log('Payment cancelled by customer - keeping status as failed to allow retry');
-                    wc_add_notice(__('Payment cancelled by customer.', 'wc-buckaroo-bpe-gateway'), 'error');
+                    wc_add_notice(__('Payment canceled by customer.', 'wc-buckaroo-bpe-gateway'), 'error');
                 } elseif ($responseParser->getPaymentMethod() == 'afterpaydigiaccept' && $responseParser->getStatusCode() == ResponseStatus::BUCKAROO_STATUSCODE_REJECTED) {
-                    wc_add_notice(
-                        __(
-                            "We are sorry to inform you that the request to pay afterwards with Riverty is not possible at this time. This can be due to various (temporary) reasons. For questions about your rejection you can contact the customer service of Riverty. Or you can visit the website of Riverty and check the 'Frequently asked questions' through this <a href=\"https://www.afterpay.nl/nl/consumenten/vraag-en-antwoord\" target=\"_blank\">link</a>. We advise you to choose another payment method to complete your order.",
-                            'wc-buckaroo-bpe-gateway'
-                        ),
-                        'error'
-                    );
+                    wc_add_notice($this->rivertyRejectedNotice(), 'error');
                 } else {
                     wc_add_notice(
                         __(
@@ -547,13 +544,7 @@ class PushProcessor
             Logger::log('Parse response:\n', $responseParser);
 
             if ($responseParser->getPaymentMethod() == 'afterpaydigiaccept' && $responseParser->getStatusCode() == ResponseStatus::BUCKAROO_STATUSCODE_REJECTED) {
-                wc_add_notice(
-                    __(
-                        "We are sorry to inform you that the request to pay afterwards with Riverty is not possible at this time. This can be due to various (temporary) reasons. For questions about your rejection you can contact the customer service of Riverty. Or you can visit the website of Riverty and check the 'Frequently asked questions' through this <a href=\"https://www.afterpay.nl/nl/consumenten/vraag-en-antwoord\" target=\"_blank\">link</a>. We advise you to choose another payment method to complete your order.",
-                        'wc-buckaroo-bpe-gateway'
-                    ),
-                    'error'
-                );
+                wc_add_notice($this->rivertyRejectedNotice(), 'error');
             } else {
                 wc_add_notice(
                     __(
@@ -566,6 +557,17 @@ class PushProcessor
 
             return;
         }
+    }
+
+    /** Checkout notice for a payment that Riverty rejected. */
+    private function rivertyRejectedNotice(): string
+    {
+        return sprintf(
+            /* translators: %1$s: opening link tag to the Riverty FAQ, %2$s: closing link tag. */
+            __('Unfortunately, paying later with Riverty is not possible at this time. This can have various (temporary) reasons. For questions about the rejection, contact Riverty customer service or see the %1$sRiverty FAQ%2$s. Please choose another payment method to complete your order.', 'wc-buckaroo-bpe-gateway'),
+            '<a href="' . esc_url('https://www.afterpay.nl/nl/consumenten/vraag-en-antwoord') . '" target="_blank" rel="noopener">',
+            '</a>'
+        );
     }
 
     /**

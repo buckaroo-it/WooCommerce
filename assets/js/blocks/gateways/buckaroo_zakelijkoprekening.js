@@ -1,4 +1,5 @@
 import React from 'react';
+import { createInterpolateElement } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import useFormData from '../hooks/useFormData';
 import CoCField from '../partials/buckaroo_coc_field';
@@ -23,16 +24,21 @@ function ZakelijkOpRekening({ onStateChange, methodName, billing }) {
 
     return (
         <div id="buckaroo_zakelijkoprekening_b2b">
-            <p className="buckaroo-zakelijkoprekening-subtext">{__('Betaal later', 'wc-buckaroo-bpe-gateway')}</p>
+            <p className="buckaroo-zakelijkoprekening-subtext">{__('Pay later', 'wc-buckaroo-bpe-gateway')}</p>
             <p className="buckaroo-zakelijkoprekening-tooltip">
-                {__('Voor iedereen, powered by ABN AMRO.', 'wc-buckaroo-bpe-gateway')}{' '}
-                <a
-                    href="https://www.abnamro.nl/nl/zakelijk/betalen/zakelijk-op-rekening.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    {__('lees meer', 'wc-buckaroo-bpe-gateway')}
-                </a>
+                {createInterpolateElement(
+                    /* translators: <a> and </a> wrap the link to the Zakelijk op rekening page on the ABN AMRO website. */
+                    __('For everyone, powered by ABN AMRO. <a>Read more</a>', 'wc-buckaroo-bpe-gateway'),
+                    {
+                        a: (
+                            <a
+                                href="https://www.abnamro.nl/nl/zakelijk/betalen/zakelijk-op-rekening.html"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            />
+                        ),
+                    }
+                )}
             </p>
 
             {!hasCompany && (

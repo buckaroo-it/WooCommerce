@@ -19,7 +19,7 @@ function PayPerEmailForm({ onStateChange, methodName, gateway: { genders }, bill
 
             <TextField
                 id="buckaroo-payperemail-firstname"
-                label={__('First Name:', 'wc-buckaroo-bpe-gateway')}
+                label={__('First name:', 'wc-buckaroo-bpe-gateway')}
                 autoComplete="off"
                 value={formState[`${methodName}-firstname`] || ''}
                 onChange={handleChange}
@@ -27,7 +27,7 @@ function PayPerEmailForm({ onStateChange, methodName, gateway: { genders }, bill
 
             <TextField
                 id="buckaroo-payperemail-lastname"
-                label={__('Last Name:', 'wc-buckaroo-bpe-gateway')}
+                label={__('Last name:', 'wc-buckaroo-bpe-gateway')}
                 autoComplete="off"
                 value={formState[`${methodName}-lastname`] || ''}
                 onChange={handleChange}

@@ -1332,7 +1332,7 @@ $this->assertSame($expectedTotal, $order->get_total());
         [$response, $calls] = $this->sendPaypalCartOrder(null);
 
         $this->assertTrue($response['error']);
-        $this->assertSame('You must be logged in to checkout.', $response['message']);
+        $this->assertSame('You must be logged in to check out.', $response['message']);
         $this->assertSame(0, $calls);
     }
 

@@ -80,7 +80,8 @@ class IdinProcessor extends AbstractPaymentProcessor
         if ((new IdinGateway())->getMode() == 'test') {
             $issuers[] = [
                 'servicename' => 'BANKNL2Y',
-                'displayname' => 'TEST BANK',
+                /* translators: Name of the iDIN test bank, shown in test mode. */
+                'displayname' => __('Test bank', 'wc-buckaroo-bpe-gateway'),
             ];
         }
 

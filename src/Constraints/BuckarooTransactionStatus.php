@@ -50,31 +50,32 @@ class BuckarooTransactionStatus
     {
         switch ($code) {
             case ResponseStatus::BUCKAROO_STATUSCODE_SUCCESS:
-                return 'Success';
+                /* translators: Status of a Buckaroo transaction. */
+                return __('Success', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_FAILED:
-                return 'Payment failure';
+                return __('Payment failed', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_VALIDATION_FAILURE:
-                return 'Validation error';
+                return __('Validation error', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_TECHNICAL_ERROR:
-                return 'Technical error';
+                return __('Technical error', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_REJECTED:
-                return 'Payment rejected';
+                return __('Payment rejected', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_WAITING_ON_USER_INPUT:
-                return 'Waiting for user input';
+                return __('Waiting for customer input', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_PENDING_PROCESSING:
-                return 'Waiting for processor';
+                return __('Waiting for the payment processor', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_WAITING_ON_CONSUMER:
-                return 'Waiting on consumer action';
+                return __('Waiting for customer action', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_PAYMENT_ON_HOLD:
-                return 'Payment on hold';
+                return __('Payment on hold', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_PENDING_APPROVAL:
-                return 'Pending for approval';
+                return __('Pending approval', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_CANCELLED_BY_USER:
-                return 'Cancelled by consumer';
+                return __('Canceled by customer', 'wc-buckaroo-bpe-gateway');
             case ResponseStatus::BUCKAROO_STATUSCODE_CANCELLED_BY_MERCHANT:
-                return 'Cancelled by merchant';
+                return __('Canceled by merchant', 'wc-buckaroo-bpe-gateway');
             default:
-                return 'Unknown status';
+                return __('Unknown status', 'wc-buckaroo-bpe-gateway');
         }
     }
 }

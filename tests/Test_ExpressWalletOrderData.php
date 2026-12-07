@@ -49,7 +49,7 @@ class Test_ExpressWalletOrderData extends ExpressWalletTestCase
         $wallet = $id === 'buckaroo_applepay' ? 'Apple Pay' : 'Google Pay';
         $this->assertSame('pending', $order->get_status());
         $this->assertContains(
-            'Order created using ' . $wallet,
+            'Order created using ' . $wallet . '.',
             wp_list_pluck(wc_get_order_notes(['order_id' => $order->get_id()]), 'content')
         );
     }

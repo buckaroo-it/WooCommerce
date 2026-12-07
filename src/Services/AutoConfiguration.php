@@ -35,17 +35,23 @@ class AutoConfiguration
             $activeServices = $this->getActiveSubscriptions();
 
             if ($activeServices === false) {
-                wp_die(esc_html__('Failed to retrieve active subscriptions. Please check your credentials.', 'wc-buckaroo-bpe-gateway'));
+                wp_die(__('Failed to retrieve active subscriptions. Please check your credentials.', 'wc-buckaroo-bpe-gateway'));
             }
 
             if (empty($activeServices)) {
-                wp_die(esc_html__('No active subscriptions found. Please check your Buckaroo account.', 'wc-buckaroo-bpe-gateway'));
+                wp_die(__('No active subscriptions found. Please check your Buckaroo account.', 'wc-buckaroo-bpe-gateway'));
             }
 
             $result = $this->configurePaymentMethods($activeServices);
-            wp_die(esc_html($result['message']));
+            wp_die($result['message']);
         } catch (Exception $e) {
-            wp_die(esc_html__('Configuration failed: ', 'wc-buckaroo-bpe-gateway') . esc_html($e->getMessage()));
+            wp_die(
+                sprintf(
+                    /* translators: %s: Error message. */
+                    __('Configuration failed: %s', 'wc-buckaroo-bpe-gateway'),
+                    $e->getMessage()
+                )
+            );
         }
     }
 
@@ -142,14 +148,18 @@ class AutoConfiguration
             } else {
                 $result['message'] = sprintf(
                     /* translators: 1: Number of payment methods, 2: Comma-separated list of payment methods. */
-                    __('Successfully configured %1$d payment method(s): %2$s', 'wc-buckaroo-bpe-gateway'),
+                    _n('Configured %1$d payment method: %2$s', 'Configured %1$d payment methods: %2$s', count($result['configured_methods']), 'wc-buckaroo-bpe-gateway'),
                     count($result['configured_methods']),
                     implode(', ', $result['configured_methods'])
                 );
             }
         } catch (Exception $e) {
             $result['success'] = false;
-            $result['message'] = __('Configuration failed: ', 'wc-buckaroo-bpe-gateway') . $e->getMessage();
+            $result['message'] = sprintf(
+                /* translators: %s: Error message. */
+                __('Configuration failed: %s', 'wc-buckaroo-bpe-gateway'),
+                $e->getMessage()
+            );
             Logger::log(__METHOD__ . '|ConfigurationError|', array('error' => $e->getMessage()));
         }
 

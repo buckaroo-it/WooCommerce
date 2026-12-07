@@ -1,3 +1,4 @@
+import { __, sprintf } from '@wordpress/i18n';
 import * as convert from './helpers/convert.js';
 import Woocommerce from './woocommerce.js';
 import Buckaroo from './buckaroo.js';
@@ -139,7 +140,9 @@ export default class ApplePay {
             try {
                 this.setupPayment();
             } catch (error) {
-                this.woocommerce.displayErrorMessage(error.message || 'Unable to initialize Apple Pay.');
+                this.woocommerce.displayErrorMessage(
+                    error.message || __('Unable to initialize Apple Pay.', 'wc-buckaroo-bpe-gateway')
+                );
                 jQuery(this.containerSelector).find('apple-pay-button').remove();
                 if (this.onReady) {
                     this.onReady(false);
@@ -169,7 +172,11 @@ export default class ApplePay {
             if (cart_total && cart_total.shipping > 0) {
                 all_items = [].concat(cart_items, {
                     type: 'final',
-                    label: convert.maxCharacters(cart_total.shipping_label || 'Shipping', 25),
+                    label: convert.maxCharacters(
+                        /* translators: Label of the shipping costs line in the Apple Pay payment sheet. */
+                        cart_total.shipping_label || __('Shipping', 'wc-buckaroo-bpe-gateway'),
+                        25
+                    ),
                     amount: convert.toDecimal(cart_total.shipping),
                     qty: 1,
                 });
@@ -195,7 +202,8 @@ export default class ApplePay {
         this.total_price = total_to_pay;
 
         const total_item = {
-            label: 'Totaal',
+            /* translators: Label of the total amount line in the Apple Pay payment sheet. */
+            label: __('Total', 'wc-buckaroo-bpe-gateway'),
             amount: total_to_pay,
             type: 'final',
         };
@@ -275,7 +283,8 @@ export default class ApplePay {
         const total_to_pay = this.sumTotalAmount(all_items);
 
         const total_item = {
-            label: 'Totaal',
+            /* translators: Label of the total amount line in the Apple Pay payment sheet. */
+            label: __('Total', 'wc-buckaroo-bpe-gateway'),
             amount: total_to_pay,
             type: 'final',
         };
@@ -312,7 +321,8 @@ export default class ApplePay {
         const total_to_pay = this.sumTotalAmount(all_items);
 
         const total_item = {
-            label: 'Totaal',
+            /* translators: Label of the total amount line in the Apple Pay payment sheet. */
+            label: __('Total', 'wc-buckaroo-bpe-gateway'),
             amount: total_to_pay,
             type: 'final',
         };
@@ -338,7 +348,10 @@ export default class ApplePay {
 
         if (!hasToken) {
             this.woocommerce.displayErrorMessage(
-                'Your payment could not be processed: the Apple Pay token was not received. Please try again.'
+                __(
+                    'Your payment could not be processed: the Apple Pay token was not received. Please try again.',
+                    'wc-buckaroo-bpe-gateway'
+                )
             );
             return Promise.resolve({
                 status: ApplePaySession.STATUS_FAILURE,
@@ -368,7 +381,13 @@ export default class ApplePay {
         } else {
             const errors = authorization_result.errors.map(error => error.message).join(' ');
 
-            this.woocommerce.displayErrorMessage(`Your payment could not be processed. ${errors}`);
+            this.woocommerce.displayErrorMessage(
+                sprintf(
+                    /* translators: %s: error messages returned by Apple Pay */
+                    __('Your payment could not be processed. %s', 'wc-buckaroo-bpe-gateway'),
+                    errors
+                )
+            );
         }
 
         return Promise.resolve(authorization_result);
@@ -394,7 +413,12 @@ export default class ApplePay {
 
     getItems() {
         return this.woocommerce.getItems(this.country_code).map(item => {
-            const label = `${item.quantity} x ${item.name}`;
+            const label = sprintf(
+                /* translators: %1$s: quantity, %2$s: product name */
+                __('%1$s x %2$s', 'wc-buckaroo-bpe-gateway'),
+                item.quantity,
+                item.name
+            );
             return {
                 type: 'final',
                 label: convert.maxCharacters(label, 25),
@@ -410,7 +434,7 @@ export default class ApplePay {
                 new ApplePayError(
                     'shippingContactInvalid',
                     'country',
-                    'Shipping is not available for the selected country'
+                    __('Shipping is not available for the selected country', 'wc-buckaroo-bpe-gateway')
                 ),
             ],
         };

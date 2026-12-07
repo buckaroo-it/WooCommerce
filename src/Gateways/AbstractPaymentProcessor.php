@@ -16,11 +16,28 @@ class AbstractPaymentProcessor extends AbstractProcessor
     /** Order fee item meta holding the id of the gateway the Payment fee was calculated for. */
     public const FEE_GATEWAY_META = '_buckaroo_fee_gateway';
 
+    /** Other names of the Payment fee item on older orders. */
+    private const LEGACY_FEE_NAMES = ['Payment fee', 'Betaaltoeslag', 'Betalingstoeslag'];
+
     protected OrderDetails $order_details;
 
     protected OrderArticles $order_articles;
 
     protected Request $request;
+
+    /**
+     * Whether an order fee item is the Buckaroo Payment fee, also for orders placed in another locale.
+     */
+    public static function isPaymentFeeItem(WC_Order_Item_Fee $item): bool
+    {
+        if ($item->meta_exists(self::FEE_GATEWAY_META)) {
+            return true;
+        }
+
+        $names = array_merge([__('Payment fee', 'wc-buckaroo-bpe-gateway')], self::LEGACY_FEE_NAMES);
+
+        return in_array(trim($item->get_name()), $names, true);
+    }
 
     public function __construct(
         AbstractPaymentGateway $gateway,
@@ -126,10 +143,7 @@ class AbstractPaymentProcessor extends AbstractProcessor
 
         $existingFees = [];
         foreach ($order->get_items('fee') as $existingFee) {
-            if (
-                $existingFee instanceof WC_Order_Item_Fee &&
-                ($existingFee->get_name() === $feeName || $existingFee->meta_exists(self::FEE_GATEWAY_META))
-            ) {
+            if ($existingFee instanceof WC_Order_Item_Fee && self::isPaymentFeeItem($existingFee)) {
                 $existingFees[] = $existingFee;
             }
         }
@@ -249,7 +263,9 @@ class AbstractPaymentProcessor extends AbstractProcessor
     {
         $order = $this->get_order();
         $order_number = $order->get_order_number();
-        $label = $this->gateway->get_option('transactiondescription', 'Order #' . $order->get_order_number());
+        /* translators: %s: Order number. */
+        $default = sprintf(__('Order #%s', 'wc-buckaroo-bpe-gateway'), $order_number);
+        $label = $this->gateway->get_option('transactiondescription', $default);
 
         $label = str_replace('{order_number}', $order_number, $label);
         $label = str_replace('{shop_name}', get_bloginfo('name'), $label);

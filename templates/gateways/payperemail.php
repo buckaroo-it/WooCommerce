@@ -30,7 +30,7 @@ woocommerce_form_field(
     'buckaroo-payperemail-firstname',
     [
         'type' => 'text',
-        'label' => __('First Name:', 'wc-buckaroo-bpe-gateway'),
+        'label' => __('First name:', 'wc-buckaroo-bpe-gateway'),
         'required' => true,
         'autocomplete' => 'off',
         'class' => ['form-row-wide'],
@@ -42,7 +42,7 @@ woocommerce_form_field(
     'buckaroo-payperemail-lastname',
     [
         'type' => 'text',
-        'label' => __('Last Name:', 'wc-buckaroo-bpe-gateway'),
+        'label' => __('Last name:', 'wc-buckaroo-bpe-gateway'),
         'required' => true,
         'autocomplete' => 'off',
         'class' => ['form-row-wide'],

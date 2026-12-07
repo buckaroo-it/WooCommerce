@@ -35,7 +35,7 @@ $customer_phone = $this->getScalarCheckoutField('billing_phone');
             'buckaroo-afterpay-phone',
             [
                 'type' => 'tel',
-                'label' => __('Phone:', 'wc-buckaroo-bpe-gateway'),
+                'label' => __('Phone number:', 'wc-buckaroo-bpe-gateway'),
                 'required' => true,
                 'autocomplete' => 'off',
                 'class' => ['form-row-wide'],
