@@ -283,11 +283,33 @@ class GeneralSettings extends WC_Settings_Page
         <?php
     }
 
+    /**
+     * The Payment Methods page: the regular methods, then the legacy methods in
+     * their own section at the bottom, whatever their mode.
+     */
     protected function render_gateway_list()
     {
+        $gateways = $this->getBuckarooGateways();
+        $legacy   = array_filter($gateways, fn (AbstractPaymentGateway $gateway) => $gateway->isLegacy());
+        $regular  = array_diff_key($gateways, $legacy);
         ?>
 <h2><?php echo esc_html__('Payment Methods', 'wc-buckaroo-bpe-gateway'); ?></h2>
 <p><?php echo esc_html__('Buckaroo payment methods are listed below and can be accessed, enabled or disabled.', 'wc-buckaroo-bpe-gateway'); ?></p>
+        <?php
+        $this->render_gateway_list_table($regular);
+
+        if ($legacy !== []) {
+            ?>
+<h2><?php echo esc_html__('Legacy payment methods', 'wc-buckaroo-bpe-gateway'); ?></h2>
+            <?php
+            $this->render_gateway_list_table($legacy);
+        }
+    }
+
+    /** @param AbstractPaymentGateway[] $gateways */
+    private function render_gateway_list_table(array $gateways): void
+    {
+        ?>
 <div class="buckaroo-gateway-list">
 <div class="buckaroo-gateway-list__header">
     <span class="buckaroo-gateway-list__header-method"><?php echo esc_html__('Method', 'wc-buckaroo-bpe-gateway'); ?></span>
@@ -296,7 +318,7 @@ class GeneralSettings extends WC_Settings_Page
     <span class="buckaroo-gateway-list__header-actions"><?php echo esc_html__('Settings', 'wc-buckaroo-bpe-gateway'); ?></span>
 </div>
         <?php
-        foreach ($this->getBuckarooGateways() as $gateway) {
+        foreach ($gateways as $gateway) {
             $currencies = $gateway->getSupportedCurrencies();
             $countries  = $gateway->getSupportedCountries();
             $country_label  = $gateway->getCountryLabel();
@@ -570,7 +592,11 @@ class GeneralSettings extends WC_Settings_Page
 
     public function render_payment_list()
     {
-        $gateways = $this->getBuckarooGateways();
+        // A legacy method shows here only while it is enabled (Test or Live).
+        $gateways = array_filter(
+            $this->getBuckarooGateways(),
+            fn (AbstractPaymentGateway $gateway) => ! $gateway->isLegacy() || wc_string_to_bool($gateway->enabled)
+        );
         ?>
 <div class="buckaroo-payment-cards">
         <?php

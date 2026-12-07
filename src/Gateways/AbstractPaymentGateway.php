@@ -1440,6 +1440,16 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
         return null;
     }
 
+    /**
+     * A legacy method stays available for merchants who still use it, but the
+     * admin lists it apart: in its own section on the Payment Methods page, and
+     * elsewhere only while it is enabled.
+     */
+    public function isLegacy(): bool
+    {
+        return false;
+    }
+
     /** As getCountryLabel(), for currencies. */
     public function getCurrencyLabel(): ?string
     {
