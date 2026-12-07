@@ -669,20 +669,21 @@ label.bk-in3-logo img {
 
 /* Payment method card list */
 .buckaroo-payment-cards {
-    column-count: 3;
-    column-gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
     margin: 16px 0;
 }
 
 @media (max-width: 1024px) {
     .buckaroo-payment-cards {
-        column-count: 2;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 640px) {
     .buckaroo-payment-cards {
-        column-count: 1;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 .buckaroo-payment-card {
@@ -694,8 +695,6 @@ label.bk-in3-logo img {
     padding: 10px 16px;
     gap: 14px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    break-inside: avoid;
-    margin-bottom: 10px;
 }
 .buckaroo-payment-card-icon {
     width: 64px;
@@ -871,8 +870,6 @@ label.bk-in3-logo img {
     flex-shrink: 0;
 }
 .buckaroo-gateway-list .buckaroo-payment-card {
-    break-inside: auto;
-    margin-bottom: 0;
     width: 100%;
     box-sizing: border-box;
 }
