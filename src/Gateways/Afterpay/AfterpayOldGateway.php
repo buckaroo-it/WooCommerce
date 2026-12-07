@@ -37,7 +37,7 @@ class AfterpayOldGateway extends AbstractPaymentGateway
         $this->title = 'Riverty';
         $this->method_description = __('Riverty via the older API integration, for merchants not yet migrated.', 'wc-buckaroo-bpe-gateway');
         $this->has_fields = false;
-        $this->method_title = 'Buckaroo Riverty (Old)';
+        $this->method_title = 'Buckaroo Riverty (Legacy Gateway)';
         $this->setIcon('svg/afterpay.svg');
         $this->setCountry();
 
@@ -48,6 +48,11 @@ class AfterpayOldGateway extends AbstractPaymentGateway
     public function getServiceCode(?AbstractProcessor $processor = null)
     {
         return 'afterpaydigiaccept';
+    }
+
+    public function isLegacy(): bool
+    {
+        return true;
     }
 
     /**

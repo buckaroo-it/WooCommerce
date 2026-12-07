@@ -107,6 +107,10 @@ msgstr "Buckaroo Hoofdinstellingen"
 msgid "Buckaroo payment methods are listed below and can be accessed, enabled or disabled."
 msgstr "Buckaroo betaalmethoden staan hieronder vermeld en kunnen worden geopend, ingeschakeld of uitgeschakeld."
 
+#: src/Admin/GeneralSettings.php:303
+msgid "Legacy payment methods"
+msgstr "Verouderde betaalmethoden"
+
 #: src/Gateways/Transfer/TransferGateway.php:132
 msgid "Buckaroo sends an email to the customer with the payment procedures."
 msgstr "Buckaroo stuurt een e-mail naar de klant met de betalingsprocedures."

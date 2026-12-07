@@ -107,6 +107,10 @@ msgid "Buckaroo payment methods are listed below and can be accessed, enabled or
 msgstr ""
 
 #: src/Admin/GeneralSettings.php:303
+msgid "Legacy payment methods"
+msgstr "Métodos de pago heredados"
+
+#: src/Admin/GeneralSettings.php:303
 msgid "Method"
 msgstr ""
 
