@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T14:35:42+00:00\n"
+"POT-Creation-Date: 2026-12-08T08:22:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Domain: wc-buckaroo-bpe-gateway\n"
 
@@ -2872,13 +2872,7 @@ msgstr ""
 msgid "Your payment could not be processed. %s"
 msgstr ""
 
-#. translators: %1$s: quantity, %2$s: product name
-#: assets/js/applepay/applepay.js:418 assets/js/dist/applepay.js:1
-#, js-format
-msgid "%1$s x %2$s"
-msgstr ""
-
-#: assets/js/applepay/applepay.js:437 assets/js/dist/applepay.js:1
+#: assets/js/applepay/applepay.js:432 assets/js/dist/applepay.js:1
 msgid "Shipping is not available for the selected country"
 msgstr ""
 

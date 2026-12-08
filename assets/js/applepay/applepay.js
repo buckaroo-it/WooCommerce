@@ -413,12 +413,7 @@ export default class ApplePay {
 
     getItems() {
         return this.woocommerce.getItems(this.country_code).map(item => {
-            const label = sprintf(
-                /* translators: %1$s: quantity, %2$s: product name */
-                __('%1$s x %2$s', 'wc-buckaroo-bpe-gateway'),
-                item.quantity,
-                item.name
-            );
+            const label = `${item.quantity} x ${item.name}`;
             return {
                 type: 'final',
                 label: convert.maxCharacters(label, 25),

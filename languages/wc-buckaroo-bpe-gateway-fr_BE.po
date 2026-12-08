@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Buckaroo Payments for WooCommerce\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wc-buckaroo-bpe-gateway\n"
-"POT-Creation-Date: 2026-12-07T14:35:42+00:00\n"
-"PO-Revision-Date: 2026-12-07 14:35+0000\n"
+"POT-Creation-Date: 2026-12-08T08:22:53+00:00\n"
+"PO-Revision-Date: 2026-12-08 08:22+0000\n"
 "Last-Translator: Buckaroo\n"
 "Language-Team: French (Belgium)\n"
 "Language: fr_BE\n"
@@ -2874,13 +2874,7 @@ msgstr "Votre paiement n’a pas pu être traité : le jeton Apple Pay n’a pa
 msgid "Your payment could not be processed. %s"
 msgstr "Votre paiement n’a pas pu être traité. %s"
 
-#. translators: %1$s: quantity, %2$s: product name
-#: assets/js/applepay/applepay.js:418 assets/js/dist/applepay.js:1
-#, js-format
-msgid "%1$s x %2$s"
-msgstr "%1$s x %2$s"
-
-#: assets/js/applepay/applepay.js:437 assets/js/dist/applepay.js:1
+#: assets/js/applepay/applepay.js:432 assets/js/dist/applepay.js:1
 msgid "Shipping is not available for the selected country"
 msgstr "La livraison n’est pas disponible pour le pays sélectionné"
 
