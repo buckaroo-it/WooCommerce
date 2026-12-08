@@ -11,7 +11,7 @@ function DefaultDropdown({ paymentMethodId, creditCardIssuers, handleChange }) {
     return (
         <SelectField
             id={`${paymentMethodId}-creditcard-issuer`}
-            label={__('Credit Card:', 'wc-buckaroo-bpe-gateway')}
+            label={__('Credit card:', 'wc-buckaroo-bpe-gateway')}
             options={ccOptions}
             onChange={handleChange}
         />

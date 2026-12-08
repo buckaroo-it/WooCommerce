@@ -138,7 +138,9 @@ class AbstractRefundProcessor extends AbstractProcessor
     {
         $order = $this->getOrder();
         $order_number = $order->get_order_number();
-        $label = $this->gateway->get_option('refund_description', 'Order #' . $order->get_order_number());
+        /* translators: %s: Order number. */
+        $default = sprintf(__('Order #%s', 'wc-buckaroo-bpe-gateway'), $order_number);
+        $label = $this->gateway->get_option('refund_description', $default);
 
         $label = str_replace('{order_number}', $order_number, $label);
         $label = str_replace('{shop_name}', get_bloginfo('name'), $label);

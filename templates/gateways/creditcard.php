@@ -47,7 +47,7 @@ if (! $show_required) {
             [
                 'type' => 'select',
                 'id' => 'buckaroo-creditcard-issuer',
-                'label' => __('Credit Card:', 'wc-buckaroo-bpe-gateway'),
+                'label' => __('Credit card:', 'wc-buckaroo-bpe-gateway'),
                 'required' => true,
                 'options' => $cardOptions,
                 'class' => ['form-row-wide'],
@@ -66,9 +66,9 @@ if (! $show_required) {
 
         <?php
         $hostedFields = [
-            'name' => [__('Cardholder Name:', 'wc-buckaroo-bpe-gateway'), 'form-row-wide'],
-            'number' => [__('Card Number:', 'wc-buckaroo-bpe-gateway'), 'form-row-wide'],
-            'expiry' => [__('Expiration Date:', 'wc-buckaroo-bpe-gateway'), 'form-row-first'],
+            'name' => [__('Cardholder name:', 'wc-buckaroo-bpe-gateway'), 'form-row-wide'],
+            'number' => [__('Card number:', 'wc-buckaroo-bpe-gateway'), 'form-row-wide'],
+            'expiry' => [__('Expiration date:', 'wc-buckaroo-bpe-gateway'), 'form-row-first'],
             'cvc' => [__('CVC:', 'wc-buckaroo-bpe-gateway'), 'form-row-last'],
         ];
 

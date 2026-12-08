@@ -677,7 +677,7 @@ class Test_KlarnaCapturePushReconciliation extends TestCase
         $this->assertSame('cancelled', $storedOrder->get_status());
         $this->assertFalse($storedOrder->is_paid());
         $notes = wp_list_pluck(wc_get_order_notes(['order_id' => $order->get_id()]), 'content');
-        $this->assertNotEmpty(preg_grep('/fully captured, but the order is cancelled or refunded/', $notes));
+        $this->assertNotEmpty(preg_grep('/fully captured, but the order status is Cancelled or Refunded/', $notes));
     }
 
     public function test_real_c339_push_without_action_wins_over_worker_response(): void

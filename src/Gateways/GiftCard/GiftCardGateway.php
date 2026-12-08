@@ -15,9 +15,9 @@ class GiftCardGateway extends AbstractPaymentGateway
     public function __construct()
     {
         $this->id = 'buckaroo_giftcard';
-        $this->title = 'Giftcards';
+        $this->title = __('Gift cards', 'wc-buckaroo-bpe-gateway');
         $this->has_fields = false;
-        $this->method_title = 'Buckaroo Giftcards';
+        $this->method_title = 'Buckaroo ' . __('Gift cards', 'wc-buckaroo-bpe-gateway');
         $this->setIcon('svg/giftcards.svg');
 
         parent::__construct();
@@ -33,9 +33,9 @@ class GiftCardGateway extends AbstractPaymentGateway
         parent::init_form_fields();
 
         $this->form_fields['giftcards'] = [
-            'title' => __('List of authorized giftcards', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Allowed gift cards', 'wc-buckaroo-bpe-gateway'),
             'type' => 'text',
-            'description' => __('Giftcards must be comma separated', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Separate gift cards with commas.', 'wc-buckaroo-bpe-gateway'),
             'default' => 'vvvgiftcard,boekenbon,ideal,bancontact,boekenvoordeel,fashioncheque,yourgift,webshopgiftcard',
         ];
     }

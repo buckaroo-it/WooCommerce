@@ -26,7 +26,7 @@ class TestCredentials
         check_ajax_referer('buckaroo_admin_ajax', 'security');
 
         if (! is_string($_POST['website_key'] ?? '') || ! is_string($_POST['secret_key'] ?? '')) {
-            wp_die(esc_html__('Credentials are incorrect', 'wc-buckaroo-bpe-gateway'));
+            wp_die(__('Credentials are incorrect', 'wc-buckaroo-bpe-gateway'));
         }
 
         // Keys are sent to Buckaroo exactly as entered; only surrounding whitespace is removed.
@@ -39,13 +39,13 @@ class TestCredentials
         $storeKey = $storeKey === '' ? ($settings['merchantkey'] ?? '') : $storeKey;
         $secretKey = $secretKey === '' ? ($settings['secretkey'] ?? '') : $secretKey;
         if ($storeKey === '' || $secretKey === '') {
-            wp_die(esc_html__('Credentials are incorrect', 'wc-buckaroo-bpe-gateway'));
+            wp_die(__('Credentials are incorrect', 'wc-buckaroo-bpe-gateway'));
         }
 
         if (($this->checkCredentials)($storeKey, $secretKey)) {
-            wp_die(esc_html__('Credentials are OK', 'wc-buckaroo-bpe-gateway'));
+            wp_die(__('Credentials are valid.', 'wc-buckaroo-bpe-gateway'));
         } else {
-            wp_die(esc_html__('Credentials are incorrect', 'wc-buckaroo-bpe-gateway'));
+            wp_die(__('Credentials are incorrect', 'wc-buckaroo-bpe-gateway'));
         }
     }
 }

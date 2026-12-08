@@ -31,7 +31,7 @@ class KlarnaPayGateway extends KlarnaGateway
     {
         $this->id = 'buckaroo_klarnapay';
         $this->title = 'Klarna';
-        $this->method_description = __('Klarna pay-later and instalment options, with Klarna acting as Merchant of Record.', 'wc-buckaroo-bpe-gateway');
+        $this->method_description = __('Klarna pay-later and installment options, with Klarna acting as Merchant of Record.', 'wc-buckaroo-bpe-gateway');
         $this->method_title = 'Klarna (MoR)';
 
         parent::__construct();
@@ -136,7 +136,7 @@ class KlarnaPayGateway extends KlarnaGateway
         $dataRequestKey = OrderMeta::get($order_id, KlarnaProcessor::DATA_REQUEST_META_KEY);
 
         if (! is_string($dataRequestKey) || strlen($dataRequestKey) === 0) {
-            return $this->create_capture_error(__('Cannot perform capture, Klarna Data Request key not found', 'wc-buckaroo-bpe-gateway'));
+            return $this->create_capture_error(__('Cannot capture: Klarna Data Request key not found.', 'wc-buckaroo-bpe-gateway'));
         }
 
         return parent::process_capture($order_id);
@@ -186,7 +186,7 @@ class KlarnaPayGateway extends KlarnaGateway
         $response = $this->sendCancelReservation($order);
 
         if ($response === null) {
-            return $this->create_capture_error(__('Cannot cancel reservation, Klarna Data Request key not found', 'wc-buckaroo-bpe-gateway'));
+            return $this->create_capture_error(__('Cannot cancel the reservation: Klarna Data Request key not found.', 'wc-buckaroo-bpe-gateway'));
         }
 
         (new CancelReservationAction())->handle($response, $order);
@@ -252,7 +252,7 @@ class KlarnaPayGateway extends KlarnaGateway
         $dataRequestKey = OrderMeta::get($order, KlarnaProcessor::DATA_REQUEST_META_KEY);
 
         if (! is_string($dataRequestKey) || strlen($dataRequestKey) === 0) {
-            return $this->create_capture_error(__('Cannot extend reservation, Klarna Data Request key not found', 'wc-buckaroo-bpe-gateway'));
+            return $this->create_capture_error(__('Cannot extend the reservation: Klarna Data Request key not found.', 'wc-buckaroo-bpe-gateway'));
         }
 
         (new ExtendReservationAction())->handle(

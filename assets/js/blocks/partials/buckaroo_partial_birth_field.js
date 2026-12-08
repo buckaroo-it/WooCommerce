@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import DatePicker from 'react-datepicker';
+import { de, es, fr, nl } from 'date-fns/locale';
 import 'react-datepicker/dist/react-datepicker.css';
 import { __ } from '@wordpress/i18n';
 import { TextFieldWrapper } from '../components/CheckoutFields';
 import { matchesDayFirstDate } from '../utils/utils';
+
+const DATE_LOCALES = { de, es, fr, nl };
 
 function BirthDayField({ paymentMethod, handleBirthDayChange, locale = { siteLocale: 'en-GB' } }) {
     const [birthdate, setBirthdate] = useState(null);
@@ -11,11 +14,9 @@ function BirthDayField({ paymentMethod, handleBirthDayChange, locale = { siteLoc
     // Text typed but not (yet) parsed as a date leaves birthdate null.
     const [typedValue, setTypedValue] = useState('');
     const isActive = isFocused || birthdate !== null || typedValue !== '';
-
-    const localeFormatMap = {
-        nl_NL: 'DD-MM-JJJJ',
-        default: 'DD-MM-YYYY',
-    };
+    const dateLocale = DATE_LOCALES[String(locale.siteLocale).split(/[_-]/)[0]];
+    /* translators: Placeholder of the date of birth field. Keep the day-month-year order. */
+    const datePlaceholder = __('DD-MM-YYYY', 'wc-buckaroo-bpe-gateway');
 
     const handleDateChange = (date, event) => {
         // When none of the formats match the typed text, react-datepicker falls back
@@ -46,7 +47,10 @@ function BirthDayField({ paymentMethod, handleBirthDayChange, locale = { siteLoc
     return (
         <TextFieldWrapper
             id={`${paymentMethod}-birthdate`}
-            label={__('Birthdate (format DD-MM-YYYY):', 'wc-buckaroo-bpe-gateway')}
+            label={
+                /* translators: DD-MM-YYYY is the date format. Keep the day-month-year order. */
+                __('Date of birth (DD-MM-YYYY):', 'wc-buckaroo-bpe-gateway')
+            }
             isActive={isActive}
         >
             <DatePicker
@@ -69,7 +73,8 @@ function BirthDayField({ paymentMethod, handleBirthDayChange, locale = { siteLoc
                 autoComplete="off"
                 ariaRequired="true"
                 // The floating label covers the input until it is active.
-                placeholderText={isActive ? localeFormatMap[locale.siteLocale] || localeFormatMap.default : ''}
+                placeholderText={isActive ? datePlaceholder : ''}
+                locale={dateLocale}
                 showYearDropdown
                 scrollableYearDropdown
                 yearDropdownItemNumber={100}

@@ -35,9 +35,9 @@ class PayByBankGateway extends AbstractPaymentGateway
         $issuer = $this->request->input('buckaroo-paybybank-issuer');
 
         if ($issuer === null) {
-            wc_add_notice(__('<strong>PayByBank </strong> is a required field.', 'wc-buckaroo-bpe-gateway'), 'error');
+            wc_add_notice(__('Please select your bank.', 'wc-buckaroo-bpe-gateway'), 'error');
         } elseif (! in_array($issuer, array_keys(PayByBankProcessor::getIssuerList()))) {
-            wc_add_notice(__('A valid PayByBank is required.', 'wc-buckaroo-bpe-gateway'), 'error');
+            wc_add_notice(__('Please select a valid bank.', 'wc-buckaroo-bpe-gateway'), 'error');
         }
         parent::validate_fields();
     }

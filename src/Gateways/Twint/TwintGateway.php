@@ -15,7 +15,7 @@ class TwintGateway extends AbstractPaymentGateway
         $this->title = 'Twint';
         $this->has_fields = false;
         $this->method_title = 'Buckaroo Twint';
-        $this->method_description = __('TWINT is Switzerland\'s payment app for convenient and secure payments using your smartphone.', 'wc-buckaroo-bpe-gateway');
+        $this->method_description = __("Switzerland's mobile payment app for secure payments by smartphone.", 'wc-buckaroo-bpe-gateway');
         $this->setIcon('svg/twint.svg');
 
         parent::__construct();

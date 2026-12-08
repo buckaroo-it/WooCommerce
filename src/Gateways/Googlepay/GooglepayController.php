@@ -28,7 +28,7 @@ class GooglepayController
                 'mode' => $settings['mode'] ?? 'test',
                 'button_style' => $settings['button_style'] ?? 'black',
                 'button_type' => $settings['button_type'] ?? 'pay',
-                'locale' => substr(get_locale(), 0, 2),
+                'locale' => substr(determine_locale(), 0, 2),
             ]
         );
     }
@@ -97,7 +97,11 @@ class GooglepayController
                 $items[] = [
                     'type' => 'coupon',
                     'id' => $coupon->get_id(),
-                    'name' => "Coupon: {$coupon_code}",
+                    'name' => sprintf(
+                        /* translators: %s: Coupon code. */
+                        __('Coupon: %s', 'wc-buckaroo-bpe-gateway'),
+                        $coupon_code
+                    ),
                     'price' => "-{$discount_amount}",
                     'quantity' => 1,
                     'attributes' => [],

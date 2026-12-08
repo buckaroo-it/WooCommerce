@@ -68,7 +68,7 @@ class KlarnaCaptureAction
         if ($this->attemptNumber === null) {
             $attempt = KlarnaCaptureAttempt::startManual($this->order, $this->allocation);
             if ($attempt === null) {
-                return CaptureResult::failed(__('This capture amount is already claimed or awaiting reconciliation.', 'wc-buckaroo-bpe-gateway'));
+                return CaptureResult::failed(__('A capture for these items is already in progress or awaiting confirmation.', 'wc-buckaroo-bpe-gateway'));
             }
             $this->attemptNumber = (int) $attempt['attempt_number'];
         }
@@ -95,7 +95,7 @@ class KlarnaCaptureAction
 
             $dataRequestKey = OrderMeta::get($this->order, KlarnaProcessor::DATA_REQUEST_META_KEY);
             if (! is_string($dataRequestKey) || trim($dataRequestKey) === '') {
-                $result = CaptureResult::failed(__('Cannot perform capture, Klarna Data Request key not found', 'wc-buckaroo-bpe-gateway'));
+                $result = CaptureResult::failed(__('Cannot capture: Klarna Data Request key not found.', 'wc-buckaroo-bpe-gateway'));
                 $this->recordAttemptResult($result);
 
                 return $result;
@@ -157,7 +157,14 @@ class KlarnaCaptureAction
             Logger::log(__METHOD__, $error);
             OrderMeta::update($this->order, '_pushallowed', 'ok');
 
-            return CaptureResult::failed(__('Capture failed: ', 'wc-buckaroo-bpe-gateway') . $error, $response->getTransactionKey());
+            return CaptureResult::failed(
+                sprintf(
+                    /* translators: %s: Error message from Buckaroo. */
+                    __('Capture failed: %s', 'wc-buckaroo-bpe-gateway'),
+                    $error
+                ),
+                $response->getTransactionKey()
+            );
         }
 
         OrderMeta::update($this->order, '_pushallowed', 'ok');

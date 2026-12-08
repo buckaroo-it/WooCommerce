@@ -104,7 +104,7 @@ class KlarnaFulfillmentActions
 
         if ($closed) {
             $order->add_order_note(
-                __('The Klarna payment was fully captured, but the order is cancelled or refunded, so its status was not changed. Refund the captured amount if the order should stay closed.', 'wc-buckaroo-bpe-gateway')
+                __('The Klarna payment was fully captured, but the order status is Cancelled or Refunded, so the status was not changed. Refund the captured amount if the order should stay closed.', 'wc-buckaroo-bpe-gateway')
             );
 
             return;
@@ -227,7 +227,7 @@ class KlarnaFulfillmentActions
             OrderMeta::get($order, '_wc_order_captures', false) !== []
         ) {
             $order->add_order_note(
-                __('The Klarna authorization was not released automatically because a capture was already made or is in progress. Use the "Klarna: Cancel reservation" order action to release what is left.', 'wc-buckaroo-bpe-gateway')
+                __('The Klarna reservation was not released automatically because a capture was already made or is in progress. Use the "Klarna: Cancel reservation" order action to release what is left.', 'wc-buckaroo-bpe-gateway')
             );
 
             return;
@@ -242,8 +242,8 @@ class KlarnaFulfillmentActions
 
         $order->add_order_note(
             $released
-                ? __('The Klarna authorization was released because the order was cancelled.', 'wc-buckaroo-bpe-gateway')
-                : __('The Klarna authorization could not be released automatically. It may already have been released or expired; otherwise use the "Klarna: Cancel reservation" order action to release it.', 'wc-buckaroo-bpe-gateway')
+                ? __('The Klarna reservation was released because the order was canceled.', 'wc-buckaroo-bpe-gateway')
+                : __('The Klarna reservation could not be released automatically. It may already have been released or expired; otherwise use the "Klarna: Cancel reservation" order action to release it.', 'wc-buckaroo-bpe-gateway')
         );
     }
 
@@ -338,7 +338,7 @@ class KlarnaFulfillmentActions
             $failed = KlarnaCaptureAttempt::failQueued(
                 $order,
                 (int) $attemptNumber,
-                __('Automatic Klarna capture stopped after repeated worker lock contention.', 'wc-buckaroo-bpe-gateway')
+                __('Automatic Klarna capture stopped because the order was repeatedly locked by another process.', 'wc-buckaroo-bpe-gateway')
             );
             if ($failed !== null) {
                 KlarnaCaptureAttempt::recordAttention($order, $failed);
@@ -516,7 +516,7 @@ class KlarnaFulfillmentActions
                     'state' => CaptureResult::UNKNOWN,
                     'amount' => $allocation->getAmount(),
                     'currency' => $order->get_currency(),
-                    'last_error' => __('Automatic Klarna capture could not create a durable attempt.', 'wc-buckaroo-bpe-gateway'),
+                    'last_error' => __('Automatic Klarna capture could not save the capture attempt.', 'wc-buckaroo-bpe-gateway'),
                 ]
             );
 
@@ -540,7 +540,7 @@ class KlarnaFulfillmentActions
             ))
         ) {
             $order->add_order_note(
-                __('Automatic Klarna capture could not retry durable attempt creation.', 'wc-buckaroo-bpe-gateway')
+                __('Automatic Klarna capture could not retry saving the capture attempt.', 'wc-buckaroo-bpe-gateway')
             );
         }
     }
@@ -554,7 +554,7 @@ class KlarnaFulfillmentActions
                     $order,
                     array_merge($attempt, [
                         'state' => CaptureResult::UNKNOWN,
-                        'last_error' => __('Automatic Klarna capture is waiting for final lock recovery.', 'wc-buckaroo-bpe-gateway'),
+                        'last_error' => __('Automatic Klarna capture is waiting for another process to release the order.', 'wc-buckaroo-bpe-gateway'),
                     ])
                 );
             } else {
@@ -588,7 +588,7 @@ class KlarnaFulfillmentActions
             (int) $attempt['attempt_number'],
             [
                 'state' => CaptureResult::FAILED,
-                'last_error' => __('Automatic Klarna capture could not be rescheduled after lock contention.', 'wc-buckaroo-bpe-gateway'),
+                'last_error' => __('Automatic Klarna capture could not be rescheduled because the order was locked by another process.', 'wc-buckaroo-bpe-gateway'),
             ]
         );
         if ($failed !== null) {
@@ -598,7 +598,7 @@ class KlarnaFulfillmentActions
                 $order,
                 array_merge($attempt, [
                     'state' => CaptureResult::UNKNOWN,
-                    'last_error' => __('Automatic Klarna capture could not recover from lock contention.', 'wc-buckaroo-bpe-gateway'),
+                    'last_error' => __('Automatic Klarna capture could not continue because the order stayed locked by another process.', 'wc-buckaroo-bpe-gateway'),
                 ])
             );
         }
@@ -730,18 +730,27 @@ class KlarnaFulfillmentActions
                 continue;
             }
 
-            $type = $notification['state'] === 'failed' ? 'error' : 'warning';
-            $message = $notification['state'] === 'failed'
-                ? __('Klarna capture failed', 'wc-buckaroo-bpe-gateway')
-                : __('Klarna capture outcome is unknown', 'wc-buckaroo-bpe-gateway');
+            if ($notification['state'] === 'failed') {
+                $type = 'error';
+                /* translators: %s: Error message. */
+                $message = __('Klarna capture failed: %s', 'wc-buckaroo-bpe-gateway');
+            } else {
+                $type = 'warning';
+                /* translators: %s: Error message. */
+                $message = __('Klarna capture outcome is unknown: %s', 'wc-buckaroo-bpe-gateway');
+            }
             printf(
-                '<div class="notice notice-%1$s"><p>%2$s: %3$s. <a href="%4$s">%5$s #%6$d</a></p></div>',
+                '<div class="notice notice-%1$s"><p>%2$s <a href="%3$s">%4$s</a></p></div>',
                 esc_attr($type),
-                esc_html($message),
-                esc_html($notification['error']),
+                esc_html(sprintf($message, $notification['error'])),
                 esc_url($order->get_edit_order_url()),
-                esc_html__('Review order', 'wc-buckaroo-bpe-gateway'),
-                (int) $order->get_id()
+                esc_html(
+                    sprintf(
+                        /* translators: %d: Order ID. Link in an admin notice that opens the order. */
+                        __('Review order #%d', 'wc-buckaroo-bpe-gateway'),
+                        (int) $order->get_id()
+                    )
+                )
             );
         }
     }

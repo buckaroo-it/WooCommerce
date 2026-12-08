@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  */
 class Test_BnplCustomerValidation extends TestCase
 {
-    private const AGE_ERROR = 'You must be at least 18 years old to use this payment method. Please enter your correct date of birth. Or choose another payment method to complete your order.';
+    private const AGE_ERROR = 'You must be at least 18 years old to use this payment method. Please enter your correct date of birth or choose another payment method to complete your order.';
 
     private const NOT_AVAILABLE = 'This payment method is not available for this order. Please choose another payment method.';
 
@@ -139,11 +139,11 @@ class Test_BnplCustomerValidation extends TestCase
     {
         $withCompany = $this->order(['company' => 'Acme BV']);
         $this->assertContains(
-            'Company registration number is required',
+            'Chamber of Commerce (KvK) number is required',
             $this->errors($this->rivertyNew(), $withCompany, $this->validRivertyNewPost(['billing_company' => '']))
         );
         $this->assertContains(
-            'Please enter correct COC (KvK) number',
+            'Please enter a valid Chamber of Commerce (KvK) number.',
             $this->errors(new BillinkGateway(), $withCompany, ['billing_company' => ''])
         );
 
@@ -177,7 +177,7 @@ class Test_BnplCustomerValidation extends TestCase
 
         $errors = $this->errors($this->rivertyNew(), $order, $this->validRivertyNewPost());
 
-        $this->assertContains('Company registration number is required', $errors);
+        $this->assertContains('Chamber of Commerce (KvK) number is required', $errors);
     }
 
     public function test_zakelijk_rejects_non_nl_order_country()
@@ -186,7 +186,7 @@ class Test_BnplCustomerValidation extends TestCase
             'billing_country' => 'NL',
             'buckaroo-zakelijkoprekening-company-coc-registration' => '12345678',
         ];
-        $message = 'Zakelijk op rekening is only available for companies located in The Netherlands.';
+        $message = 'Zakelijk op rekening is only available for companies located in the Netherlands.';
 
         $this->assertContains($message, $this->errors(new ZakelijkOpRekeningGateway(), $this->order(['country' => 'BE', 'company' => 'Acme BV']), $post));
         $this->assertContains($message, $this->errors(new ZakelijkOpRekeningGateway(), $this->order(['country' => '', 'company' => 'Acme BV']), $post));
@@ -448,8 +448,8 @@ class Test_BnplCustomerValidation extends TestCase
             $billink['buckaroo-billink-company-coc-registration'] = $value;
         }
 
-        $this->assertSame($valid, ! in_array('Company registration number is required', $this->errors($this->rivertyNew(), $order, $riverty), true));
-        $this->assertSame($valid, ! in_array('Please enter correct COC (KvK) number', $this->errors(new BillinkGateway(), $order, $billink), true));
+        $this->assertSame($valid, ! in_array('Chamber of Commerce (KvK) number is required', $this->errors($this->rivertyNew(), $order, $riverty), true));
+        $this->assertSame($valid, ! in_array('Please enter a valid Chamber of Commerce (KvK) number.', $this->errors(new BillinkGateway(), $order, $billink), true));
     }
 
     /**
@@ -464,7 +464,7 @@ class Test_BnplCustomerValidation extends TestCase
 
         $errors = $this->errors($this->rivertyNew(), $this->order(), $post);
 
-        $this->assertSame($valid, ! in_array('Please accept licence agreements', $errors, true));
+        $this->assertSame($valid, ! in_array('Please accept the Riverty terms and conditions.', $errors, true));
     }
 
     public function test_required_phone_falls_back_to_order_phone()
@@ -484,10 +484,10 @@ class Test_BnplCustomerValidation extends TestCase
         $post = $this->validRivertyNewPost(['billing_address_1' => 'Hoofdstraat 1']);
 
         $errors = $this->errors($this->rivertyNew(), $this->order(['address_1' => 'Hoofdstraat']), $post);
-        $this->assertContains('Invalid billing address, cannot find house number', $errors);
+        $this->assertContains('Invalid billing address: no house number found.', $errors);
 
         $errors = $this->errors($this->rivertyNew(), $this->order([], 100.0, ['address_1' => 'Kerkstraat']), $post);
-        $this->assertContains('Invalid shipping address, cannot find house number', $errors);
+        $this->assertContains('Invalid shipping address: no house number found.', $errors);
 
         $this->assertSame([], $this->errors($this->rivertyNew(), $this->order([], 100.0, ['address_1' => 'Kerkstraat 5']), $post));
     }

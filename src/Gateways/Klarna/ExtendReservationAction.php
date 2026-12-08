@@ -31,7 +31,7 @@ class ExtendReservationAction
                     'type' => 'warning',
                     'message' => sprintf(
                         /* translators: %s: Order number. */
-                        __('Cannot extend klarna reservation for order #%s', 'wc-buckaroo-bpe-gateway'),
+                        __('Cannot extend the Klarna reservation for order #%s', 'wc-buckaroo-bpe-gateway'),
                         $order->get_order_number()
                     ),
                 ]

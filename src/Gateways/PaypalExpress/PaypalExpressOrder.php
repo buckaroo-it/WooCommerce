@@ -45,7 +45,9 @@ class PaypalExpressOrder
         $customer = WC()->customer;
         $available_gateways = WC()->payment_gateways->get_available_payment_gateways();
         if (! isset($available_gateways[$payment_method_id])) {
-            throw new PaypalExpressException('PayPal payment method is unavailable');
+            throw new PaypalExpressException(
+                __('This payment method is not available for this order. Please choose another payment method.', 'wc-buckaroo-bpe-gateway')
+            );
         }
         $payment_method = $available_gateways[$payment_method_id];
         $order = null;

@@ -18,7 +18,7 @@ class GeneralSettings extends WC_Settings_Page
     {
         $this->gateway = $gateway;
         $this->id = 'buckaroo_settings';
-        $this->label = __('Buckaroo Settings', 'wc-buckaroo-bpe-gateway');
+        $this->label = __('Buckaroo settings', 'wc-buckaroo-bpe-gateway');
         parent::__construct();
 
         add_action(
@@ -51,10 +51,10 @@ class GeneralSettings extends WC_Settings_Page
     protected function get_own_sections()
     {
         return [
-            '' => __('General Settings', 'wc-buckaroo-bpe-gateway'),
-            'methods' => __('Payment Methods', 'wc-buckaroo-bpe-gateway'),
-            'verification' => __('Verification Settings', 'wc-buckaroo-bpe-gateway'),
-            'advanced' => __('Advanced Settings', 'wc-buckaroo-bpe-gateway'),
+            '' => __('General settings', 'wc-buckaroo-bpe-gateway'),
+            'methods' => __('Payment methods', 'wc-buckaroo-bpe-gateway'),
+            'verification' => __('Verification settings', 'wc-buckaroo-bpe-gateway'),
+            'advanced' => __('Advanced settings', 'wc-buckaroo-bpe-gateway'),
             'report' => __('Reports', 'wc-buckaroo-bpe-gateway'),
         ];
     }
@@ -73,7 +73,7 @@ class GeneralSettings extends WC_Settings_Page
                 $this->render_api_credentials_card_inner();
                 echo '<hr />';
                 echo '<div class="bk-general-options-card">';
-                echo '<h2>' . esc_html__('General Options', 'wc-buckaroo-bpe-gateway') . '</h2>';
+                echo '<h2>' . esc_html__('General options', 'wc-buckaroo-bpe-gateway') . '</h2>';
                 echo '<p class="description">' . esc_html__('Configure transaction, fee and locale settings.', 'wc-buckaroo-bpe-gateway') . '</p>';
                 WC_Admin_Settings::output_fields($this->get_general_right_settings());
                 echo '</div>';
@@ -142,7 +142,7 @@ class GeneralSettings extends WC_Settings_Page
 
         $settings = [
             [
-                'title' => __('Verification Settings', 'wc-buckaroo-bpe-gateway'),
+                'title' => __('Verification settings', 'wc-buckaroo-bpe-gateway'),
                 'type' => 'title',
                 'id' => 'buckaroo-verification',
             ],
@@ -167,7 +167,7 @@ class GeneralSettings extends WC_Settings_Page
 
         $settings = [
             [
-                'title' => __('Advanced Settings', 'wc-buckaroo-bpe-gateway'),
+                'title' => __('Advanced settings', 'wc-buckaroo-bpe-gateway'),
                 'type' => 'title',
                 'id' => 'buckaroo-advanced',
                 'desc' => __('Configure advanced debugging and development settings.', 'wc-buckaroo-bpe-gateway'),
@@ -234,15 +234,18 @@ class GeneralSettings extends WC_Settings_Page
         $is_enabled    = wc_string_to_bool($gateway->enabled);
 
         $status_class = 'bk-status--disabled';
-        $status_label = esc_html__('Inactive', 'wc-buckaroo-bpe-gateway');
+        /* translators: Status of a payment method in the list: disabled. */
+        $status_label = __('Inactive', 'wc-buckaroo-bpe-gateway');
         if ($is_enabled) {
             $mode = isset($gateway->mode) ? strtolower((string) $gateway->mode) : 'test';
             if ($mode === 'live') {
                 $status_class = 'bk-status--live';
-                $status_label = esc_html__('Active', 'wc-buckaroo-bpe-gateway');
+                /* translators: Status of a payment method in the list: enabled in live mode. */
+                $status_label = __('Active', 'wc-buckaroo-bpe-gateway');
             } else {
                 $status_class = 'bk-status--test';
-                $status_label = esc_html__('Test', 'wc-buckaroo-bpe-gateway');
+                /* translators: Status of a payment method in the list: enabled in test mode. */
+                $status_label = __('Test', 'wc-buckaroo-bpe-gateway');
             }
         }
 
@@ -293,7 +296,7 @@ class GeneralSettings extends WC_Settings_Page
         $legacy   = array_filter($gateways, fn (AbstractPaymentGateway $gateway) => $gateway->isLegacy());
         $regular  = array_diff_key($gateways, $legacy);
         ?>
-<h2><?php echo esc_html__('Payment Methods', 'wc-buckaroo-bpe-gateway'); ?></h2>
+<h2><?php echo esc_html__('Payment methods', 'wc-buckaroo-bpe-gateway'); ?></h2>
 <p><?php echo esc_html__('Buckaroo payment methods are listed below and can be accessed, enabled or disabled.', 'wc-buckaroo-bpe-gateway'); ?></p>
         <?php
         $this->render_gateway_list_table($regular);
@@ -312,9 +315,24 @@ class GeneralSettings extends WC_Settings_Page
         ?>
 <div class="buckaroo-gateway-list">
 <div class="buckaroo-gateway-list__header">
-    <span class="buckaroo-gateway-list__header-method"><?php echo esc_html__('Method', 'wc-buckaroo-bpe-gateway'); ?></span>
-    <span class="buckaroo-gateway-list__header-enabled"><?php echo esc_html__('Status', 'wc-buckaroo-bpe-gateway'); ?></span>
-    <span class="buckaroo-gateway-list__header-enabled"><?php echo esc_html__('Enabled', 'wc-buckaroo-bpe-gateway'); ?></span>
+    <span class="buckaroo-gateway-list__header-method">
+        <?php
+        /* translators: Column header in the payment method list: payment method name. */
+        echo esc_html__('Method', 'wc-buckaroo-bpe-gateway');
+        ?>
+    </span>
+    <span class="buckaroo-gateway-list__header-enabled">
+        <?php
+        /* translators: Column header in the payment method list: live/test/inactive status. */
+        echo esc_html__('Status', 'wc-buckaroo-bpe-gateway');
+        ?>
+    </span>
+    <span class="buckaroo-gateway-list__header-enabled">
+        <?php
+        /* translators: Column header in the payment method list: on/off toggle. */
+        echo esc_html__('Enabled', 'wc-buckaroo-bpe-gateway');
+        ?>
+    </span>
     <span class="buckaroo-gateway-list__header-actions"><?php echo esc_html__('Settings', 'wc-buckaroo-bpe-gateway'); ?></span>
 </div>
         <?php
@@ -488,7 +506,7 @@ class GeneralSettings extends WC_Settings_Page
              class="bk-intro-hero__logo-img" />
     </div>
     <p class="bk-intro-hero__desc">
-        <?php esc_html_e('Give every payment the attention it deserves, with 40+ methods in one plugin.', 'wc-buckaroo-bpe-gateway'); ?>
+        <?php esc_html_e('Give every payment the attention it deserves, with all major payment methods in one plugin.', 'wc-buckaroo-bpe-gateway'); ?>
     </p>
     <div class="bk-intro-hero__actions">
         <a href="https://docs.buckaroo.io/docs/woocommerce" target="_blank" rel="noopener" class="bk-hero-btn bk-hero-btn--docs">
@@ -497,7 +515,10 @@ class GeneralSettings extends WC_Settings_Page
         </a>
         <a href="mailto:support@buckaroo.nl" class="bk-hero-btn bk-hero-btn--contact">
             <span class="dashicons dashicons-email-alt" style="font-size:16px;width:16px;height:16px;vertical-align:middle;"></span>
-            <?php esc_html_e('Contact', 'wc-buckaroo-bpe-gateway'); ?>
+            <?php
+            /* translators: Button that opens an email to Buckaroo support. */
+            esc_html_e('Contact', 'wc-buckaroo-bpe-gateway');
+            ?>
         </a>
     </div>
 </div>
@@ -513,7 +534,7 @@ class GeneralSettings extends WC_Settings_Page
         <img src="<?php echo esc_url($idin_logo_url); ?>" alt="iDIN" />
     </div>
     <div class="bk-gateway-summary-card__info">
-        <div class="bk-gateway-summary-card__title"><?php esc_html_e('iDIN', 'wc-buckaroo-bpe-gateway'); ?></div>
+        <div class="bk-gateway-summary-card__title">iDIN</div>
         <div class="bk-gateway-summary-card__desc"><?php esc_html_e('Configure age verification and identity checking settings using iDIN.', 'wc-buckaroo-bpe-gateway'); ?></div>
         <div class="bk-gateway-summary-card__tags">
             <span class="bk-tag">NL</span>

@@ -9,7 +9,7 @@ if (\Buckaroo\Woocommerce\Gateways\Idin\IdinProcessor::checkCurrentUserIsVerifie
         <fieldset>
             <div>
                 <img class="buckaroo_idin_logo" src="<?php echo esc_url(plugin_dir_url(__DIR__) . '../library/buckaroo_images/idin_logo.svg'); ?>" />
-                <p class="buckaroo_idin_prompt"><?php esc_html_e('You have verified your age already', 'wc-buckaroo-bpe-gateway'); ?></p>
+                <p class="buckaroo_idin_prompt"><?php esc_html_e('You have already verified your age.', 'wc-buckaroo-bpe-gateway'); ?></p>
             </div>
         </fieldset>
     </div>
@@ -48,7 +48,7 @@ if (\Buckaroo\Woocommerce\Gateways\Idin\IdinProcessor::checkCurrentUserIsVerifie
 
 
                 <button type="button" class="button alt" id="buckaroo-idin-verify-button"
-                        value="<?php esc_html_e('Verify your age via iDIN', 'wc-buckaroo-bpe-gateway'); ?>">
+                        value="<?php esc_attr_e('Verify your age via iDIN', 'wc-buckaroo-bpe-gateway'); ?>">
                     <?php esc_html_e('Verify your age via iDIN', 'wc-buckaroo-bpe-gateway'); ?>
                 </button>
             </div>

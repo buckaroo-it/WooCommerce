@@ -37,7 +37,8 @@ class AfterpayOldGateway extends AbstractPaymentGateway
         $this->title = 'Riverty';
         $this->method_description = __('Riverty via the older API integration, for merchants not yet migrated.', 'wc-buckaroo-bpe-gateway');
         $this->has_fields = false;
-        $this->method_title = 'Buckaroo Riverty (Legacy Gateway)';
+        /* translators: %s: Payment method name. Marks the older Riverty integration. */
+        $this->method_title = sprintf(__('%s (Legacy Gateway)', 'wc-buckaroo-bpe-gateway'), 'Buckaroo Riverty');
         $this->setIcon('svg/afterpay.svg');
         $this->setCountry();
 
@@ -65,22 +66,22 @@ class AfterpayOldGateway extends AbstractPaymentGateway
         $errors = [];
 
         if ($this->isBlank($this->request->input('buckaroo-afterpay-accept'))) {
-            $errors[] = __('Please accept licence agreements', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('Please accept the Riverty terms and conditions.', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($this->isB2BCheckout()) {
             if ($this->isBlank($this->request->input('buckaroo-afterpay-company-coc-registration'))) {
-                $errors[] = __('Company registration number is required (KvK)', 'wc-buckaroo-bpe-gateway');
+                $errors[] = __('Chamber of Commerce (KvK) number is required', 'wc-buckaroo-bpe-gateway');
             }
             if ($this->isBlank($this->request->input('buckaroo-afterpay-company-name'))) {
                 $errors[] = __('Company name is required', 'wc-buckaroo-bpe-gateway');
             }
         } elseif (! $this->validateBirthdate($this->request->input('buckaroo-afterpay-birthdate'))) {
-            $errors[] = __('You must be at least 18 years old to use this payment method. Please enter your correct date of birth. Or choose another payment method to complete your order.', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('You must be at least 18 years old to use this payment method. Please enter your correct date of birth or choose another payment method to complete your order.', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($this->getFieldOrFallback('buckaroo-afterpay-phone', $order->get_billing_phone()) === '') {
-            $errors[] = __('Please enter phone number', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('Please enter your phone number.', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($this->type == 'afterpayacceptgiro' && $this->isBlank($this->request->input('buckaroo-afterpay-company-coc-registration'))) {
@@ -134,8 +135,8 @@ class AfterpayOldGateway extends AbstractPaymentGateway
             'type' => 'select',
             'description' => __('Please select the service', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'afterpayacceptgiro' => __('Offer customer to pay afterwards by SEPA Direct Debit.', 'wc-buckaroo-bpe-gateway'),
-                'afterpaydigiaccept' => __('Offer customer to pay afterwards by digital invoice.', 'wc-buckaroo-bpe-gateway'),
+                'afterpayacceptgiro' => __('Let customers pay later by SEPA Direct Debit.', 'wc-buckaroo-bpe-gateway'),
+                'afterpaydigiaccept' => __('Let customers pay later by digital invoice.', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'afterpaydigiaccept',
         ];
@@ -143,10 +144,10 @@ class AfterpayOldGateway extends AbstractPaymentGateway
         $this->form_fields['enable_bb'] = [
             'title' => __('Enable B2B option for Riverty', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Enables or disables possibility to pay using company credentials', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Allow business customers to pay with their company details.', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'enable' => 'Enable',
-                'disable' => 'Disable',
+                'enable' => __('Enable', 'wc-buckaroo-bpe-gateway'),
+                'disable' => __('Disable', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'disable',
         ];
@@ -156,22 +157,23 @@ class AfterpayOldGateway extends AbstractPaymentGateway
             'type' => 'select',
             'description' => __('Please select the default VAT type for your products', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                '1' => '1 = High rate',
-                '2' => '2 = Low rate',
-                '3' => '3 = Zero rate',
-                '4' => '4 = Null rate',
-                '5' => '5 = middle rate',
+                '1' => __('1 = High rate', 'wc-buckaroo-bpe-gateway'),
+                '2' => __('2 = Low rate', 'wc-buckaroo-bpe-gateway'),
+                '3' => __('3 = Zero rate', 'wc-buckaroo-bpe-gateway'),
+                /* translators: Riverty VAT category, separate from "3 = Zero rate". */
+                '4' => __('4 = Null rate', 'wc-buckaroo-bpe-gateway'),
+                '5' => __('5 = Middle rate', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => '1',
         ];
 
         $this->form_fields['afterpaypayauthorize'] = [
-            'title' => __('Riverty Pay or Capture', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Riverty payment flow', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Choose to execute Pay or Capture call', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Choose whether payments are captured immediately (Pay) or authorized first and captured later (Authorize).', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'pay' => 'Pay',
-                'authorize' => 'Authorize',
+                'pay' => _x('Pay', 'payment flow option', 'wc-buckaroo-bpe-gateway'),
+                'authorize' => _x('Authorize', 'payment flow option', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'pay',
         ];

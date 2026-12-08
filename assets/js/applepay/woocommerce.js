@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import * as convert from './helpers/convert.js';
 import { getExpressProductParams, getExpressRequestError } from '../express/product.js';
 
@@ -40,7 +41,10 @@ export default class Woocommerce {
                     }));
                 })
                 .fail(response => {
-                    request_error = getExpressRequestError(response, 'Unable to calculate Apple Pay cart.');
+                    request_error = getExpressRequestError(
+                        response,
+                        __('Unable to calculate Apple Pay cart.', 'wc-buckaroo-bpe-gateway')
+                    );
                 });
             if (request_error) throw new Error(request_error);
             return all_items;
@@ -67,7 +71,10 @@ export default class Woocommerce {
                 }));
             })
             .fail(response => {
-                request_error = getExpressRequestError(response, 'Unable to load the WooCommerce cart.');
+                request_error = getExpressRequestError(
+                    response,
+                    __('Unable to load the WooCommerce cart.', 'wc-buckaroo-bpe-gateway')
+                );
             });
         if (request_error) throw new Error(request_error);
         return cart_items;
@@ -101,7 +108,10 @@ export default class Woocommerce {
                 methods = response;
             })
             .fail(response => {
-                request_error = getExpressRequestError(response, 'Unable to calculate Apple Pay shipping.');
+                request_error = getExpressRequestError(
+                    response,
+                    __('Unable to calculate Apple Pay shipping.', 'wc-buckaroo-bpe-gateway')
+                );
             });
 
         if (request_error) throw new Error(request_error);
@@ -133,7 +143,10 @@ export default class Woocommerce {
                 totals = response;
             })
             .fail(response => {
-                request_error = getExpressRequestError(response, 'Unable to calculate Apple Pay cart.');
+                request_error = getExpressRequestError(
+                    response,
+                    __('Unable to calculate Apple Pay cart.', 'wc-buckaroo-bpe-gateway')
+                );
             });
 
         if (request_error) throw new Error(request_error);

@@ -9,8 +9,7 @@ import { __, sprintf } from '@wordpress/i18n';
 const textInputClass = (isActive, className = '') =>
     ['wc-block-components-text-input', className, isActive && 'is-active'].filter(Boolean).join(' ');
 
-// WooCommerce's own string, so optional fields read exactly like the checkout's
-// address fields; the Checkout Block loads its translation for those.
+// WooCommerce's own string, so it matches the checkout's address fields in every language.
 const optionalLabel = label => sprintf(__('%s (optional)', 'woocommerce'), label);
 
 export function TextField({

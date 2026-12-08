@@ -23,8 +23,10 @@ woocommerce_form_field(
     $section_id . '-birthdate',
     [
         'type' => 'text',
-        'label' => __('Birthdate (format DD-MM-YYYY):', 'wc-buckaroo-bpe-gateway'),
-        'placeholder' => 'DD-MM-YYYY',
+        /* translators: DD-MM-YYYY is the date format. Keep the day-month-year order. */
+        'label' => __('Date of birth (DD-MM-YYYY):', 'wc-buckaroo-bpe-gateway'),
+        /* translators: Placeholder of the date of birth field. Keep the day-month-year order. */
+        'placeholder' => __('DD-MM-YYYY', 'wc-buckaroo-bpe-gateway'),
         'required' => true,
         'maxlength' => 250,
         'autocomplete' => 'off',

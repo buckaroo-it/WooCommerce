@@ -259,7 +259,13 @@ class PaypalExpressShipping
     protected function get_required_value($data, $key)
     {
         if (! isset($data[$key])) {
-            throw new PaypalExpressException('Field is required ' . esc_html($key));
+            throw new PaypalExpressException(
+                sprintf(
+                    /* translators: %s: Field name. */
+                    esc_html__('Missing required field: %s.', 'wc-buckaroo-bpe-gateway'),
+                    esc_html($key)
+                )
+            );
         }
 
         return $this->get_value($data, $key);
@@ -287,7 +293,9 @@ class PaypalExpressShipping
     {
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Called from the PayPal Express AJAX handlers, which verify the nonce.
         if (! isset($_POST['shipping_data']['shipping_address']) || ! is_array($_POST['shipping_data']['shipping_address'])) {
-            throw new PaypalExpressException('Shipping address is required');
+            throw new PaypalExpressException(
+                esc_html__('A shipping address is required to pay with PayPal.', 'wc-buckaroo-bpe-gateway')
+            );
         }
 
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized with wc_clean().
@@ -306,7 +314,7 @@ class PaypalExpressShipping
     {
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Called from the PayPal Express AJAX handlers, which verify the nonce.
         if (! isset($_POST['order_data']) || ! is_array($_POST['order_data']) || count($_POST['order_data']) === 0) {
-            throw new PaypalExpressException('Empty cart, cannot create order');
+            throw new PaypalExpressException(esc_html__('Your cart is empty.', 'wc-buckaroo-bpe-gateway'));
         }
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized with wc_clean().
         $order_data = wc_clean(wp_unslash($_POST['order_data']));
@@ -315,7 +323,7 @@ class PaypalExpressShipping
         $request = [];
         foreach ($order_data as $data) {
             if (! isset($data['name']) || ! isset($data['value'])) {
-                throw new PaypalExpressException('Invalid data format');
+                throw new PaypalExpressException(esc_html__('Invalid data format.', 'wc-buckaroo-bpe-gateway'));
             }
             $request[$data['name']] = $data['value'];
         }

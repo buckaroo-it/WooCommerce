@@ -24,7 +24,7 @@ class CaptureRecorder
         $lockKey = 'order';
         if (! NamedLock::acquire('capture_record', $order, $lockKey, self::LOCK_WAIT_SECONDS)) {
             return CaptureResult::unknown(
-                __('Capture succeeded but could not be recorded locally; reconciliation is required.', 'wc-buckaroo-bpe-gateway'),
+                __('The capture succeeded but could not be saved to the order. Check the capture in Buckaroo Plaza.', 'wc-buckaroo-bpe-gateway'),
                 $transactionKey
             );
         }
@@ -37,7 +37,7 @@ class CaptureRecorder
 
             global $wpdb;
             if ($wpdb->query('START TRANSACTION') === false) {
-                throw new RuntimeException(__('Could not start the local capture transaction.', 'wc-buckaroo-bpe-gateway'));
+                throw new RuntimeException(__('Could not start saving the capture to the order.', 'wc-buckaroo-bpe-gateway'));
             }
 
             try {
@@ -88,7 +88,7 @@ class CaptureRecorder
                         $products
                     )
                 ) {
-                    throw new RuntimeException(__('Could not verify the local capture record.', 'wc-buckaroo-bpe-gateway'));
+                    throw new RuntimeException(__('Could not verify the capture saved to the order.', 'wc-buckaroo-bpe-gateway'));
                 }
 
                 $noteId = $order->add_order_note(
@@ -104,7 +104,7 @@ class CaptureRecorder
                 }
 
                 if ($wpdb->query('COMMIT') === false) {
-                    throw new RuntimeException(__('Could not commit the local capture record.', 'wc-buckaroo-bpe-gateway'));
+                    throw new RuntimeException(__('Could not finish saving the capture to the order.', 'wc-buckaroo-bpe-gateway'));
                 }
             } catch (Throwable $exception) {
                 $wpdb->query('ROLLBACK');

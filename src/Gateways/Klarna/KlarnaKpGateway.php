@@ -22,7 +22,7 @@ class KlarnaKpGateway extends KlarnaGateway
     public function __construct()
     {
         $this->id = 'buckaroo_klarnakp';
-        $this->title = 'Klarna: Pay later';
+        $this->title = __('Klarna: Pay later', 'wc-buckaroo-bpe-gateway');
         $this->method_description = __('Klarna pay-after-delivery, authorized at checkout and captured on shipment.', 'wc-buckaroo-bpe-gateway');
         $this->method_title = 'Klarna (KP)';
         $this->has_fields = true;
@@ -46,7 +46,7 @@ class KlarnaKpGateway extends KlarnaGateway
         );
 
         if (! is_string($reservation_number) || strlen($reservation_number) === 0) {
-            return $this->create_capture_error(__('Cannot perform capture, reservation_number not found', 'wc-buckaroo-bpe-gateway'));
+            return $this->create_capture_error(__('Cannot cancel the reservation: Klarna reservation number not found.', 'wc-buckaroo-bpe-gateway'));
         }
 
         (new CancelReservationAction())->handle(
@@ -125,7 +125,7 @@ class KlarnaKpGateway extends KlarnaGateway
         );
 
         if (! is_string($reservation_number) || strlen($reservation_number) === 0) {
-            return $this->create_capture_error(__('Cannot perform capture, reservation_number not found', 'wc-buckaroo-bpe-gateway'));
+            return $this->create_capture_error(__('Cannot capture: Klarna reservation number not found.', 'wc-buckaroo-bpe-gateway'));
         }
 
         return parent::process_capture($order_id);

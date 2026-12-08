@@ -79,7 +79,7 @@ class AfterpayNewGateway extends AbstractPaymentGateway
         }
 
         if (in_array($country, ['NL', 'BE'], true) && ! $this->validateBirthdate($this->request->input('buckaroo-afterpaynew-birthdate'))) {
-            $errors[] = __('You must be at least 18 years old to use this payment method. Please enter your correct date of birth. Or choose another payment method to complete your order.', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('You must be at least 18 years old to use this payment method. Please enter your correct date of birth or choose another payment method to complete your order.', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($country === 'FI' && $this->isBlank($this->request->input('buckaroo-afterpaynew-identification-number'))) {
@@ -87,26 +87,26 @@ class AfterpayNewGateway extends AbstractPaymentGateway
         }
 
         if ($this->isBlank($this->request->input('buckaroo-afterpaynew-accept'))) {
-            $errors[] = __('Please accept licence agreements', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('Please accept the Riverty terms and conditions.', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($isB2B && $this->isBlank($this->request->input('buckaroo-afterpaynew-company-coc-registration'))) {
-            $errors[] = __('Company registration number is required', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('Chamber of Commerce (KvK) number is required', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($this->getFieldOrFallback('buckaroo-afterpaynew-phone', $order->get_billing_phone()) === '') {
-            $errors[] = __('Please enter phone number', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('Please enter your phone number.', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($this->isHouseNumberMissing($order->get_billing_address_1(), $order->get_billing_address_2())) {
-            $errors[] = __('Invalid billing address, cannot find house number', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('Invalid billing address: no house number found.', 'wc-buckaroo-bpe-gateway');
         }
 
         if (
             ! $this->isBlank($order->get_shipping_address_1()) &&
             $this->isHouseNumberMissing($order->get_shipping_address_1(), $order->get_shipping_address_2())
         ) {
-            $errors[] = __('Invalid shipping address, cannot find house number', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('Invalid shipping address: no house number found.', 'wc-buckaroo-bpe-gateway');
         }
 
         return $errors;
@@ -156,12 +156,12 @@ class AfterpayNewGateway extends AbstractPaymentGateway
     {
         parent::init_form_fields();
         $this->form_fields['afterpaynewpayauthorize'] = [
-            'title' => __('Riverty Pay or Capture', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Riverty payment flow', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
-            'description' => __('Choose to execute Pay or Capture call', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('Choose whether payments are captured immediately (Pay) or authorized first and captured later (Authorize).', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                'pay' => 'Pay',
-                'authorize' => 'Authorize',
+                'pay' => _x('Pay', 'payment flow option', 'wc-buckaroo-bpe-gateway'),
+                'authorize' => _x('Authorize', 'payment flow option', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => 'pay',
         ];
@@ -171,24 +171,24 @@ class AfterpayNewGateway extends AbstractPaymentGateway
             'type' => 'select',
             'description' => __('This setting determines whether you accept Riverty payments for B2C, B2B or both customer types. When B2B is selected, this method is only shown when a company name is entered in the checkout process.', 'wc-buckaroo-bpe-gateway'),
             'options' => [
-                self::CUSTOMER_TYPE_BOTH => __('Both', 'wc-buckaroo-bpe-gateway'),
-                self::CUSTOMER_TYPE_B2C => __('B2C (Business-to-consumer)', 'wc-buckaroo-bpe-gateway'),
-                self::CUSTOMER_TYPE_B2B => __('B2B ((Business-to-Business)', 'wc-buckaroo-bpe-gateway'),
+                self::CUSTOMER_TYPE_BOTH => _x('Both', 'Riverty customer type option', 'wc-buckaroo-bpe-gateway'),
+                self::CUSTOMER_TYPE_B2C => __('B2C (business-to-consumer)', 'wc-buckaroo-bpe-gateway'),
+                self::CUSTOMER_TYPE_B2B => __('B2B (business-to-business)', 'wc-buckaroo-bpe-gateway'),
             ],
             'default' => self::CUSTOMER_TYPE_BOTH,
         ];
         $this->form_fields['b2b_min_value'] = [
-            'title' => __('Min order amount  for B2B', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Minimum order amount for B2B', 'wc-buckaroo-bpe-gateway'),
             'type' => 'number',
             'custom_attributes' => ['step' => '0.01'],
-            'description' => __('The payment method shows only for orders with an order amount greater than the minimum amount.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('B2B orders below this amount cannot use this payment method. Leave empty or enter 0 for no minimum.', 'wc-buckaroo-bpe-gateway'),
             'default' => '0',
         ];
         $this->form_fields['b2b_max_value'] = [
-            'title' => __('Max order amount  for B2B', 'wc-buckaroo-bpe-gateway'),
+            'title' => __('Maximum order amount for B2B', 'wc-buckaroo-bpe-gateway'),
             'type' => 'number',
             'custom_attributes' => ['step' => '0.01'],
-            'description' => __('The payment method shows only for orders with an order amount smaller than the maximum amount.', 'wc-buckaroo-bpe-gateway'),
+            'description' => __('B2B orders above this amount cannot use this payment method. Leave empty or enter 0 for no maximum.', 'wc-buckaroo-bpe-gateway'),
             'default' => '0',
         ];
     }

@@ -81,7 +81,7 @@ class CreditCardProcessor extends AbstractPaymentProcessor
         $issuer = $this->gateway instanceof CreditCardGateway ? $this->gateway->getSubmittedCardIssuer() : null;
 
         if ($issuer === null) {
-            throw new Exception(esc_html__('A valid credit card is required.', 'wc-buckaroo-bpe-gateway'));
+            throw new Exception(esc_html__('Select a valid credit or debit card.', 'wc-buckaroo-bpe-gateway'));
         }
 
         return $issuer;

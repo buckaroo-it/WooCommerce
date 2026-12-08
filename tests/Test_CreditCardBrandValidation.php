@@ -97,8 +97,8 @@ class Test_CreditCardBrandValidation extends TestCase
     public function rejectedGenericIssuers(): array
     {
         return [
-            'supported but not enabled' => ['amex', 'A valid credit card is required.'],
-            'unknown brand' => ['unknowncard', 'A valid credit card is required.'],
+            'supported but not enabled' => ['amex', 'Select a valid credit or debit card.'],
+            'unknown brand' => ['unknowncard', 'Select a valid credit or debit card.'],
             'empty value' => ['', 'Select a credit or debit card.'],
         ];
     }
@@ -119,7 +119,7 @@ class Test_CreditCardBrandValidation extends TestCase
 
         $gateway->validate_fields();
 
-        $this->assertSame(['A valid credit card is required.'], $this->errors());
+        $this->assertSame(['Select a valid credit or debit card.'], $this->errors());
     }
 
     public function test_visa_gateway_accepts_visa(): void
@@ -141,7 +141,7 @@ class Test_CreditCardBrandValidation extends TestCase
 
         $gateway->validate_fields();
 
-        $this->assertSame(['A valid credit card is required.'], $this->errors());
+        $this->assertSame(['Select a valid credit or debit card.'], $this->errors());
         $this->assertSame(['visa'], $gateway->getAllowedCardIssuers());
     }
 
@@ -171,7 +171,7 @@ class Test_CreditCardBrandValidation extends TestCase
 
         $gateway->validate_fields();
 
-        $this->assertSame(['A valid credit card is required.'], $this->errors());
+        $this->assertSame(['Select a valid credit or debit card.'], $this->errors());
     }
 
     public function test_hosted_fields_require_the_card_session(): void

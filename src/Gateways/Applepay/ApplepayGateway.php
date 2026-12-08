@@ -87,7 +87,7 @@ class ApplepayGateway extends AbstractPaymentGateway
 
         // No order is created for a payload without a wallet token (BTI-1874).
         if (! is_array($this->paymentData) || empty(ApplepayProcessor::walletToken($this->paymentData))) {
-            $this->error_response('ApplePay data is invalid.');
+            $this->error_response($this->invalidDataMessage());
         }
 
         if (
@@ -96,21 +96,21 @@ class ApplepayGateway extends AbstractPaymentGateway
             ! is_array($this->paymentData['billingContact']) ||
             ! is_array($this->paymentData['shippingContact'])
         ) {
-            $this->error_response('ApplePay data is invalid.');
+            $this->error_response($this->invalidDataMessage());
         }
 
         $items = $this->request->inputArray('items');
         if ($items === null || ! is_array($items)) {
-            $this->error_response('ApplePay data is invalid.');
+            $this->error_response($this->invalidDataMessage());
         }
 
         $shipping_method = $this->request->input('selected_shipping_method');
         if ($shipping_method === null || ! is_scalar($shipping_method)) {
-            $this->error_response('Invalid shipping method.');
+            $this->error_response(__('Invalid shipping method.', 'wc-buckaroo-bpe-gateway'));
         }
         $amount = $this->request->input('amount');
         if ($amount === null || ! is_scalar($amount) || (float) $amount <= 0) {
-            $this->error_response('Invalid amount.');
+            $this->error_response(__('Invalid amount.', 'wc-buckaroo-bpe-gateway'));
         }
         if (
             count(
@@ -120,7 +120,7 @@ class ApplepayGateway extends AbstractPaymentGateway
                 )
             )
         ) {
-            $this->error_response('Invalid shipping address format.');
+            $this->error_response(__('Invalid shipping address format.', 'wc-buckaroo-bpe-gateway'));
         }
         if (
             count(
@@ -130,7 +130,7 @@ class ApplepayGateway extends AbstractPaymentGateway
                 )
             )
         ) {
-            $this->error_response('Invalid billing address format.');
+            $this->error_response(__('Invalid billing address format.', 'wc-buckaroo-bpe-gateway'));
         }
 
         $walletLocation = self::walletLocation($this->paymentData['billingContact'], $this->paymentData['shippingContact']);
@@ -204,6 +204,15 @@ class ApplepayGateway extends AbstractPaymentGateway
         );
     }
 
+    private function invalidDataMessage(): string
+    {
+        return sprintf(
+            /* translators: %s: Wallet name, such as Apple Pay or Google Pay. */
+            __('%s data is invalid.', 'wc-buckaroo-bpe-gateway'),
+            'Apple Pay'
+        );
+    }
+
     public function createOrder($billing_addresses, $shipping_addresses, $items, $selected_method_id)
     {
         Logger::log(__METHOD__ . '|1|');
@@ -270,7 +279,13 @@ class ApplepayGateway extends AbstractPaymentGateway
             $this->reserveExpressStock($order);
 
             // The express order is created pending, so the note is added directly (BTI-1880).
-            $order->add_order_note('Order created using Apple Pay');
+            $order->add_order_note(
+                sprintf(
+                    /* translators: %s: Wallet name, such as Apple Pay or Google Pay. */
+                    __('Order created using %s.', 'wc-buckaroo-bpe-gateway'),
+                    'Apple Pay'
+                )
+            );
         } catch (Throwable $e) {
             Logger::log(__METHOD__ . '|fail|', $e->getMessage());
             if ($order instanceof WC_Order) {
@@ -444,7 +459,7 @@ class ApplepayGateway extends AbstractPaymentGateway
         return [
             'credentials' => [
                 'merchant_guid' => [
-                    'title' => __('GUID', 'wc-buckaroo-bpe-gateway'),
+                    'title' => 'GUID',
                     'type' => 'text',
                     'description' => __('Your Buckaroo GUID, found in Buckaroo Plaza → My Buckaroo → General.', 'wc-buckaroo-bpe-gateway'),
                     'default' => '0',
@@ -456,7 +471,7 @@ class ApplepayGateway extends AbstractPaymentGateway
                 'button_style' => [
                     'title' => __('Button style', 'wc-buckaroo-bpe-gateway'),
                     'type' => 'select',
-                    'description' => __('Colour of the express button as the customer sees it.', 'wc-buckaroo-bpe-gateway'),
+                    'description' => __('Color of the express button as the customer sees it.', 'wc-buckaroo-bpe-gateway'),
                     'options' => [
                         'black' => __('Black', 'wc-buckaroo-bpe-gateway'),
                         'white' => __('White', 'wc-buckaroo-bpe-gateway'),
@@ -469,11 +484,17 @@ class ApplepayGateway extends AbstractPaymentGateway
                     'type' => 'select',
                     'description' => __('Wording Apple shows on the button, next to the Apple Pay mark.', 'wc-buckaroo-bpe-gateway'),
                     'options' => [
+                        /* translators: Wallet button type: button shows only the logo, no text. */
                         'plain' => __('Plain', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Apple Pay button type, the verb shown on the button. */
                         'buy' => __('Buy', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Apple Pay button type, the verb shown on the button. */
                         'check-out' => __('Check out', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Apple Pay button type, the verb shown on the button. */
                         'order' => __('Order', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Apple Pay button type, the verb shown on the button (book an appointment/trip). */
                         'book' => __('Book', 'wc-buckaroo-bpe-gateway'),
+                        /* translators: Apple Pay button type, the verb shown on the button. */
                         'subscribe' => __('Subscribe', 'wc-buckaroo-bpe-gateway'),
                     ],
                     'default' => 'plain',

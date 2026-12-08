@@ -46,7 +46,7 @@ class BillinkGateway extends AbstractPaymentGateway
             ! $this->isBlank($order->get_billing_company()) &&
             $this->isBlank($this->request->input('buckaroo-billink-company-coc-registration'))
         ) {
-            return [__('Please enter correct COC (KvK) number', 'wc-buckaroo-bpe-gateway')];
+            return [__('Please enter a valid Chamber of Commerce (KvK) number.', 'wc-buckaroo-bpe-gateway')];
         }
 
         return [];

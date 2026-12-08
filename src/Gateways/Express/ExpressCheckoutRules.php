@@ -179,9 +179,9 @@ final class ExpressCheckoutRules
         // The checkout's own filter, so a shop's custom wording applies here too.
         $message = apply_filters(
             'woocommerce_checkout_must_be_logged_in_message',
-            __('You must be logged in to checkout.', 'wc-buckaroo-bpe-gateway')
+            __('You must be logged in to check out.', 'wc-buckaroo-bpe-gateway')
         );
 
-        return is_string($message) ? $message : __('You must be logged in to checkout.', 'wc-buckaroo-bpe-gateway');
+        return is_string($message) ? $message : __('You must be logged in to check out.', 'wc-buckaroo-bpe-gateway');
     }
 }

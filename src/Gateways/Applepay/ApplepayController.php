@@ -95,7 +95,11 @@ class ApplepayController
                 $items[] = [
                     'type' => 'coupon',
                     'id' => $coupon->get_id(),
-                    'name' => "Coupon: {$coupon_code}",
+                    'name' => sprintf(
+                        /* translators: %s: Coupon code. */
+                        __('Coupon: %s', 'wc-buckaroo-bpe-gateway'),
+                        $coupon_code
+                    ),
                     'price' => "-{$discount_amount}",
                     'quantity' => 1,
                     'attributes' => [],

@@ -77,7 +77,7 @@ class Test_CheckoutError extends TestCase
     public function test_payment_cancelled_code_shows_the_cancelled_message(): void
     {
         $this->assertSame(
-            __('Payment cancelled by customer.', 'wc-buckaroo-bpe-gateway'),
+            __('Payment canceled by customer.', 'wc-buckaroo-bpe-gateway'),
             CheckoutError::messageFor(CheckoutError::PAYMENT_CANCELLED)
         );
     }
@@ -158,7 +158,7 @@ class Test_CheckoutError extends TestCase
 
         (new InitGateways())->displayBuckarooErrors();
 
-        $this->assertSame([__('Payment cancelled by customer.', 'wc-buckaroo-bpe-gateway')], $this->errorNotices());
+        $this->assertSame([__('Payment canceled by customer.', 'wc-buckaroo-bpe-gateway')], $this->errorNotices());
     }
 
     public function test_classic_checkout_does_not_repeat_a_notice_already_added_on_return(): void
@@ -257,7 +257,7 @@ class Test_CheckoutError extends TestCase
         $this->assertSame('failure', $result['result']);
         $this->assertSame(CheckoutError::PAYMENT_CANCELLED, $this->errorCodeIn($result['redirect']));
         $this->assertSame(
-            __('Payment cancelled by customer.', 'wc-buckaroo-bpe-gateway'),
+            __('Payment canceled by customer.', 'wc-buckaroo-bpe-gateway'),
             CheckoutError::messageFor($this->errorCodeIn($result['redirect']))
         );
     }

@@ -80,8 +80,8 @@ class ReportPage
                         <?php if ($day['errors'] > 0) : ?>
                         <span class="bk-logs-day__errors"><span class="bk-meta-divider">&middot;</span>
                             <?php
-                            /* translators: %d: number of errors */
-                            echo esc_html(sprintf(_n('%d error', '%d errors', $day['errors'], 'wc-buckaroo-bpe-gateway'), $day['errors']));
+                            /* translators: %s: number of errors */
+                            echo esc_html(sprintf(_n('%s error', '%s errors', $day['errors'], 'wc-buckaroo-bpe-gateway'), number_format_i18n($day['errors'])));
                             ?>
                         </span>
                         <?php endif; ?>
@@ -90,13 +90,13 @@ class ReportPage
                 <?php if ($day['errors'] > 0) : ?>
                 <span class="bk-logs-badge bk-logs-badge--error bk-logs-day__badge">
                     <?php
-                    /* translators: %d: number of errors */
-                    echo esc_html(sprintf(_n('%d error', '%d errors', $day['errors'], 'wc-buckaroo-bpe-gateway'), $day['errors']));
+                    /* translators: %s: number of errors */
+                    echo esc_html(sprintf(_n('%s error', '%s errors', $day['errors'], 'wc-buckaroo-bpe-gateway'), number_format_i18n($day['errors'])));
                     ?>
                 </span>
                 <?php endif; ?>
                 <span class="bk-logs-day__actions">
-                    <a class="button button-primary" href="<?php echo esc_url(self::day_url($day['date'])); ?>"><?php esc_html_e('View', 'wc-buckaroo-bpe-gateway'); ?></a>
+                    <a class="button button-primary" href="<?php echo esc_url(self::day_url($day['date'])); ?>"><?php /* translators: Button that opens the log for this day. */ esc_html_e('View', 'wc-buckaroo-bpe-gateway'); ?></a>
                     <?php if ($day['size'] !== null) : ?>
                     <a class="button button-primary bk-logs-icon-button" href="<?php echo esc_url(ReportDownload::get_download_url(self::file_name($day['date']))); ?>" title="<?php esc_attr_e('Download', 'wc-buckaroo-bpe-gateway'); ?>">
                         <span class="dashicons dashicons-download" aria-hidden="true"></span>
@@ -220,7 +220,7 @@ class ReportPage
                 <span class="bk-logs-meta">
                     <?php
                     /* translators: %d: number of days */
-                    echo esc_html(sprintf(__('Kept for %d days', 'wc-buckaroo-bpe-gateway'), CronEvents::LOG_STALE_DAYS));
+                    echo esc_html(sprintf(_n('Kept for %d day', 'Kept for %d days', CronEvents::LOG_STALE_DAYS, 'wc-buckaroo-bpe-gateway'), CronEvents::LOG_STALE_DAYS));
                     ?>
                 </span>
             </div>
@@ -320,7 +320,10 @@ class ReportPage
             ]
         );
 
-        echo '<nav class="bk-logs-pagination" aria-label="' . esc_attr__('Log pages', 'wc-buckaroo-bpe-gateway') . '">' . wp_kses_post($links) . '</nav>';
+        /* translators: Accessible label for the pagination of the log list. */
+        $label = __('Log pages', 'wc-buckaroo-bpe-gateway');
+
+        echo '<nav class="bk-logs-pagination" aria-label="' . esc_attr($label) . '">' . wp_kses_post($links) . '</nav>';
     }
 
     /**
@@ -554,9 +557,14 @@ class ReportPage
         }
 
         if ($withYear) {
-            $format = 'l j F Y';
+            /* translators: Date format for the heading of a log day, see https://www.php.net/manual/datetime.format.php */
+            $format = __('l j F Y', 'wc-buckaroo-bpe-gateway');
+        } elseif ($day->format('Y') !== gmdate('Y')) {
+            /* translators: Date format for a log day in an earlier year, see https://www.php.net/manual/datetime.format.php */
+            $format = __('D j F Y', 'wc-buckaroo-bpe-gateway');
         } else {
-            $format = $day->format('Y') !== gmdate('Y') ? 'D j F Y' : 'D j F';
+            /* translators: Date format for a log day in the current year, see https://www.php.net/manual/datetime.format.php */
+            $format = __('D j F', 'wc-buckaroo-bpe-gateway');
         }
 
         return date_i18n($format, (int) $day->format('U') + 12 * HOUR_IN_SECONDS, true);
@@ -575,12 +583,12 @@ class ReportPage
 
     protected function count_label(int $entries, int $errors): string
     {
-        /* translators: %d: number of log entries */
-        $label = sprintf(_n('%d entry', '%d entries', $entries, 'wc-buckaroo-bpe-gateway'), $entries);
+        /* translators: %s: number of log entries */
+        $label = sprintf(_n('%s entry', '%s entries', $entries, 'wc-buckaroo-bpe-gateway'), number_format_i18n($entries));
 
         if ($errors > 0) {
-            /* translators: %d: number of errors */
-            $label .= ' · ' . sprintf(_n('%d error', '%d errors', $errors, 'wc-buckaroo-bpe-gateway'), $errors);
+            /* translators: %s: number of errors */
+            $label .= ' · ' . sprintf(_n('%s error', '%s errors', $errors, 'wc-buckaroo-bpe-gateway'), number_format_i18n($errors));
         }
 
         return $label;

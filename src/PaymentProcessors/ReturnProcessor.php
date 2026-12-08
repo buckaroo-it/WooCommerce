@@ -192,7 +192,7 @@ class ReturnProcessor
             Logger::log('Payment cancelled by customer - keeping status as failed to allow retry');
             // Keep order as 'failed' instead of 'cancelled' to allow customer to retry payment
             // WooCommerce only allows 'pending' or 'failed' orders to be retried
-            wc_add_notice(__('Payment cancelled by customer.', 'wc-buckaroo-bpe-gateway'), 'error');
+            wc_add_notice(__('Payment canceled by customer.', 'wc-buckaroo-bpe-gateway'), 'error');
         }
     }
 

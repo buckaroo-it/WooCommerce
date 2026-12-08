@@ -2,9 +2,9 @@
 
 /*
 Plugin Name: Buckaroo Payments for WooCommerce
-Plugin URI: http://www.buckaroo.nl
+Plugin URI: https://www.buckaroo.nl
 Author: Buckaroo
-Author URI: http://www.buckaroo.nl
+Author URI: https://www.buckaroo.nl
 Description: WooCommerce payment gateway for iDEAL, Bancontact, Klarna, PayPal, credit cards and more, powered by Buckaroo.
 Version: 4.11.0
 WC requires at least: 5.0

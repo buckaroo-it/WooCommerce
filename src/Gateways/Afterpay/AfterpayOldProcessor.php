@@ -152,9 +152,13 @@ class AfterpayOldProcessor extends AbstractPaymentProcessor
     public function afterProcessPayment(OrderDetails $orderDetails, TransactionResponse $transactionResponse)
     {
         return [
-            'on-error-message' => __(
-                "We are sorry to inform you that the request to pay afterwards with Riverty | AfterPay is not possible at this time. This can be due to various (temporary) reasons. For questions about your rejection you can contact the customer service of Riverty | AfterPay. Or you can visit the website of Riverty | AfterPay and check the 'Frequently asked questions' through this <a href=\"https://www.afterpay.nl/nl/consumenten/vraag-en-antwoord\" target=\"_blank\">link</a>. We advise you to choose another payment method to complete your order.",
-                'wc-buckaroo-bpe-gateway'
+            'on-error-message' => wp_kses_post(
+                sprintf(
+                    /* translators: %1$s: opening link tag to the Riverty FAQ, %2$s: closing link tag. */
+                    __('Unfortunately, paying later with Riverty is not possible at this time. This can have various (temporary) reasons. For questions about the rejection, contact Riverty customer service or see the %1$sRiverty FAQ%2$s. Please choose another payment method to complete your order.', 'wc-buckaroo-bpe-gateway'),
+                    '<a href="' . esc_url('https://www.afterpay.nl/nl/consumenten/vraag-en-antwoord') . '" target="_blank" rel="noopener">',
+                    '</a>'
+                )
             ),
         ];
     }

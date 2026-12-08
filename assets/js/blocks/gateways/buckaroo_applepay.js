@@ -127,7 +127,7 @@ function BuckarooApplepayCheckout({
             if (!tokenRef.current) {
                 return {
                     type: emitResponse.responseTypes.ERROR,
-                    message: __('Apple Pay authorisation was not completed.', 'wc-buckaroo-bpe-gateway'),
+                    message: __('Apple Pay authorization was not completed.', 'wc-buckaroo-bpe-gateway'),
                 };
             }
 

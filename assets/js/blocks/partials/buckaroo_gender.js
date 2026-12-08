@@ -17,7 +17,7 @@ function GenderDropdown({ paymentMethod, genders, handleChange }) {
     const capitalizeFirstLetter = string => string.charAt(0).toUpperCase() + string.slice(1);
 
     const genderOptions = [
-        { value: '', label: __('Select your Gender', 'wc-buckaroo-bpe-gateway') },
+        { value: '', label: __('Select your gender', 'wc-buckaroo-bpe-gateway') },
         ...Object.entries(genders[paymentMethod]).map(([key, value]) => ({ key, value, label: translateGender(key) })),
     ];
 

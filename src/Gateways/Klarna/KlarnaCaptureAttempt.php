@@ -159,7 +159,7 @@ class KlarnaCaptureAttempt
             $attemptNumber,
             [
                 'state' => 'unknown',
-                'last_error' => __('The capture worker stopped before recording an outcome; reconciliation is required.', 'wc-buckaroo-bpe-gateway'),
+                'last_error' => __('The capture process stopped before its result was saved. Check the capture in Buckaroo Plaza.', 'wc-buckaroo-bpe-gateway'),
             ],
             true,
             self::IN_PROGRESS,

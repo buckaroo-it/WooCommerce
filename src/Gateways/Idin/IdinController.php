@@ -21,12 +21,12 @@ class IdinController
             Logger::log(__METHOD__ . '|10|');
             wc_add_notice(
                 empty($responseParser->getStatusMessage()) ?
-                    __('Verification has been failed', 'wc-buckaroo-bpe-gateway') : stripslashes($responseParser->getStatusMessage()),
+                    __('Verification failed.', 'wc-buckaroo-bpe-gateway') : stripslashes($responseParser->getStatusMessage()),
                 'error'
             );
         } elseif (! IdinProcessor::consumeVerification($responseParser->getAdditionalInformation('idin_nonce'))) {
             Logger::log(__METHOD__ . '|12|');
-            wc_add_notice(__('Verification has been failed', 'wc-buckaroo-bpe-gateway'), 'error');
+            wc_add_notice(__('Verification failed.', 'wc-buckaroo-bpe-gateway'), 'error');
         } else {
             $bin = $responseParser->getService('consumerbin');
             $isEighteen = $responseParser->getService('iseighteenorolder') === 'True' ? 1 : 0;
@@ -71,13 +71,13 @@ class IdinController
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce verified above by hasValidNonce().
         if (! is_string($_GET['issuer'] ?? null)) {
-            $this->sendError(esc_html__('Please select a issuer from the list', 'wc-buckaroo-bpe-gateway'));
+            $this->sendError(esc_html__('Please select your bank from the list.', 'wc-buckaroo-bpe-gateway'));
         }
         $issuer = sanitize_text_field(wp_unslash($_GET['issuer']));
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
         if (! IdinProcessor::checkIfValidIssuer($issuer)) {
-            $this->sendError(esc_html__('Please select a issuer from the list', 'wc-buckaroo-bpe-gateway'));
+            $this->sendError(esc_html__('Please select your bank from the list.', 'wc-buckaroo-bpe-gateway'));
         }
 
         try {

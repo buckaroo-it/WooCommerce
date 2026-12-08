@@ -21,7 +21,7 @@ jQuery(document).ready(function () {
     });
 
     var doCapture = function () {
-        if (window.confirm('Are you sure you wish to process this capture? This action cannot be undone.')) {
+        if (window.confirm(buckarooCaptureForm.confirmCapture)) {
             var capture_amount = jQuery('input#capture_amount').val();
             var captured_amount = jQuery('input#captured_amount').val();
 

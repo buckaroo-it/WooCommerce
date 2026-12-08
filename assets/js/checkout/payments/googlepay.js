@@ -1,3 +1,5 @@
+import { __ } from '@wordpress/i18n';
+
 class BuckarooGooglePayCheckout {
     constructor() {
         this.instance = null;
@@ -76,7 +78,10 @@ class BuckarooGooglePayCheckout {
         // is misconfigured (e.g. an empty Google Merchant ID), which would leave
         // "Place order" doing nothing at all. Say so instead of failing silently.
         this.displayError(
-            'Google Pay is not available in this browser or context. Please choose another payment method.'
+            __(
+                'Google Pay is not available in this browser or context. Please choose another payment method.',
+                'wc-buckaroo-bpe-gateway'
+            )
         );
 
         return false;
@@ -85,7 +90,7 @@ class BuckarooGooglePayCheckout {
     displayError(message) {
         jQuery('.woocommerce-notices-wrapper')
             .first()
-            .prepend(`<div class="woocommerce-error" role="alert">${message}</div>`);
+            .prepend(jQuery('<div>', { class: 'woocommerce-error', role: 'alert' }).text(message));
         jQuery('html, body').scrollTop(0);
     }
 }

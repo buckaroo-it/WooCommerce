@@ -32,7 +32,7 @@ $country = $this->getCheckoutCountry();
             'buckaroo-afterpaynew-identification-number',
             [
                 'type' => 'text',
-                'label' => __('Identification Number', 'wc-buckaroo-bpe-gateway'),
+                'label' => __('Identification number', 'wc-buckaroo-bpe-gateway'),
                 'required' => true,
                 'maxlength' => 250,
                 'autocomplete' => 'off',
@@ -49,7 +49,7 @@ $country = $this->getCheckoutCountry();
                 'buckaroo-afterpaynew-phone',
                 [
                     'type' => 'tel',
-                    'label' => __('Phone:', 'wc-buckaroo-bpe-gateway'),
+                    'label' => __('Phone number:', 'wc-buckaroo-bpe-gateway'),
                     'required' => true,
                     'autocomplete' => 'off',
                     'class' => ['form-row-wide'],
@@ -63,7 +63,7 @@ $country = $this->getCheckoutCountry();
             'buckaroo-afterpaynew-company-coc-registration',
             [
                 'type' => 'text',
-                'label' => __('CoC-number:', 'wc-buckaroo-bpe-gateway'),
+                'label' => __('Chamber of Commerce (KvK) number:', 'wc-buckaroo-bpe-gateway'),
                 'required' => true,
                 'maxlength' => 250,
                 'autocomplete' => 'off',

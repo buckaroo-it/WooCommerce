@@ -107,7 +107,7 @@ abstract class ExpressWalletTestCase extends WP_UnitTestCase
 
     protected function invalidDataMessage(string $id): string
     {
-        return $id === 'buckaroo_applepay' ? 'ApplePay data is invalid.' : 'Google Pay data is invalid.';
+        return $id === 'buckaroo_applepay' ? 'Apple Pay data is invalid.' : 'Google Pay data is invalid.';
     }
 
     /**

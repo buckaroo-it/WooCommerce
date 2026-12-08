@@ -48,6 +48,10 @@ class Test_RedirectPaymentNotice extends TestCase
 {
     private const NOTICE_TEXT = 'After submission, you will be redirected to securely complete your payment.';
 
+    private const PACK_ONLY_TEXT = 'Text that only the installed language pack translates.';
+
+    private const PACK_ONLY_TRANSLATION = 'Tekst die alleen het taalpakket vertaalt.';
+
     /**
      * Methods that send the customer to an external page to finish paying.
      *
@@ -295,7 +299,7 @@ class Test_RedirectPaymentNotice extends TestCase
         }
 
         try {
-            $messages = ['Payment method' => 'Aangepaste betaalmethode'];
+            $messages = [self::PACK_ONLY_TEXT => self::PACK_ONLY_TRANSLATION];
             if ($translation !== null) {
                 $messages[self::NOTICE_TEXT] = $translation;
             }
@@ -313,12 +317,21 @@ class Test_RedirectPaymentNotice extends TestCase
                 ], true) . ';');
             }
             wp_cache_delete(md5($directory . '/'), 'translation_files');
-            $this->withNoticeLocale($locale, function () use ($domain, $expected) {
-                $this->assertSame('Aangepaste betaalmethode', __('Payment method', $domain));
-                $this->assertStringContainsString(
-                    $expected,
-                    $this->makeGateway(IdealGateway::class)->getRedirectNoticeHtml()
-                );
+            $this->withNoticeLocale($locale, function () use ($domain, $expected, $base, $locale) {
+                $assertNotice = function () use ($domain, $expected) {
+                    $this->assertSame(self::PACK_ONLY_TRANSLATION, translate(self::PACK_ONLY_TEXT, $domain));
+                    $this->assertStringContainsString(
+                        $expected,
+                        $this->makeGateway(IdealGateway::class)->getRedirectNoticeHtml()
+                    );
+                };
+                $assertNotice();
+
+                unload_textdomain($domain, true);
+                WP_Translation_Controller::get_instance()->unload_textdomain($domain);
+                load_textdomain($domain, $base . '.mo', $locale);
+                do_action('change_locale', $locale);
+                $assertNotice();
             });
         } finally {
             foreach ($backups as $file => $contents) {
@@ -332,14 +345,42 @@ class Test_RedirectPaymentNotice extends TestCase
         }
     }
 
+    public function test_translations_loaded_earlier_for_the_domain_are_kept(): void
+    {
+        $domain = 'wc-buckaroo-bpe-gateway';
+        $file = get_temp_dir() . 'buckaroo-early-override-nl_NL.mo';
+        $catalog = new MO();
+        $catalog->set_header('Content-Type', 'text/plain; charset=UTF-8');
+        $catalog->add_entry(new Translation_Entry(['singular' => self::NOTICE_TEXT, 'translations' => ['Eigen betaalbericht.']]));
+        $this->assertTrue($catalog->export_to_file($file));
+
+        try {
+            $this->withNoticeLocale('nl_NL', function () use ($domain, $file) {
+                unload_textdomain($domain, true);
+                WP_Translation_Controller::get_instance()->unload_textdomain($domain);
+                load_textdomain($domain, $file, 'nl_NL');
+                do_action('change_locale', 'nl_NL');
+
+                $this->assertStringContainsString(
+                    'Eigen betaalbericht.',
+                    $this->makeGateway(IdealGateway::class)->getRedirectNoticeHtml()
+                );
+                $this->assertSame('Betalingsvergoeding', translate('Payment fee', $domain));
+            });
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function installedNoticeTranslations(): array
     {
         $cases = [];
+        $bundled = array_column($this->noticeTranslations(), 1, 0);
         foreach (['mo', 'php'] as $format) {
-            foreach ($this->noticeTranslations() as [$locale, $translation]) {
-                $cases["stale $format pack, $locale"] = [$format, $locale, null, $translation];
+            foreach ($bundled as $locale => $translation) {
+                $cases["$format pack without the notice, $locale"] = [$format, $locale, null, $translation];
             }
-            $cases["custom $format translation"] = [$format, 'nl_NL', 'Uw aangepaste betaalbericht.', 'Uw aangepaste betaalbericht.'];
+            $cases["$format pack with its own notice translation"] = [$format, 'nl_NL', 'Uw aangepaste betaalbericht.', $bundled['nl_NL']];
         }
 
         return $cases;
@@ -400,13 +441,15 @@ class Test_RedirectPaymentNotice extends TestCase
     public function noticeTranslations(): array
     {
         return [
-            ['nl_NL', 'Na het plaatsen van je bestelling word je veilig doorgestuurd om je betaling af te ronden.'],
-            ['nl_NL_formal', 'Na het plaatsen van uw bestelling wordt u veilig doorgestuurd om uw betaling af te ronden.'],
-            ['nl_BE', 'Na het plaatsen van je bestelling word je veilig doorgestuurd om je betaling af te ronden.'],
-            ['de_DE', 'Nach der Übermittlung werden Sie sicher weitergeleitet, um Ihre Zahlung abzuschließen.'],
-            ['de_AT', 'Nach der Übermittlung werden Sie sicher weitergeleitet, um Ihre Zahlung abzuschließen.'],
-            ['fr_FR', 'Après validation, vous serez redirigé en toute sécurité pour finaliser votre paiement.'],
-            ['fr_BE', 'Après validation, vous serez redirigé en toute sécurité pour finaliser votre paiement.'],
+            ['nl_NL', 'Na het plaatsen van je bestelling word je doorgestuurd om je betaling veilig af te ronden.'],
+            ['nl_NL_formal', 'Na het plaatsen van uw bestelling wordt u doorgestuurd om uw betaling veilig af te ronden.'],
+            ['nl_BE', 'Na het plaatsen van je bestelling word je doorgestuurd om je betaling veilig af te ronden.'],
+            ['de_DE', 'Nach dem Absenden wirst du weitergeleitet, um deine Zahlung sicher abzuschließen.'],
+            ['de_AT', 'Nach dem Absenden wirst du weitergeleitet, um deine Zahlung sicher abzuschließen.'],
+            ['fr_FR', 'Après validation, une redirection sécurisée vous permettra de finaliser votre paiement.'],
+            ['fr_BE', 'Après validation, une redirection sécurisée vous permettra de finaliser votre paiement.'],
+            ['es_ES', 'Después de realizar el pedido, se te redirigirá para completar el pago de forma segura.'],
+            ['en_GB', 'After submission, you will be redirected to securely complete your payment.'],
         ];
     }
 
@@ -460,6 +503,15 @@ class Test_RedirectPaymentNotice extends TestCase
         $this->assertFalse(
             $this->makeIdealWithDescription($storedDescription, $label)->shouldShowPaymentDescription()
         );
+    }
+
+    public function test_translated_stock_description_is_replaced_by_the_notice(): void
+    {
+        $this->withNoticeLocale('de_DE', function () {
+            $this->assertFalse(
+                $this->makeIdealWithDescription('Zahlen mit iDEAL | Wero', 'iDEAL | Wero')->shouldShowPaymentDescription()
+            );
+        });
     }
 
     /**

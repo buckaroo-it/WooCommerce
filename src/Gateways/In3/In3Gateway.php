@@ -26,7 +26,7 @@ class In3Gateway extends AbstractPaymentGateway
         $this->id = 'buckaroo_in3';
         $this->has_fields = false;
         $this->method_title = 'Buckaroo In3';
-        $this->method_description = __('Interest-free payment in three instalments over 60 days, settled via iDEAL.', 'wc-buckaroo-bpe-gateway');
+        $this->method_description = __('Interest-free payment in three installments over 60 days, settled via iDEAL.', 'wc-buckaroo-bpe-gateway');
         $this->title = 'In3';
 
         $this->setCountry();
@@ -52,7 +52,7 @@ class In3Gateway extends AbstractPaymentGateway
         $errors = [];
 
         if ($order->get_billing_country() === 'NL' && ! $this->validateBirthdate($this->request->input('buckaroo-in3-birthdate'))) {
-            $errors[] = __('You must be at least 18 years old to use this payment method. Please enter your correct date of birth. Or choose another payment method to complete your order.', 'wc-buckaroo-bpe-gateway');
+            $errors[] = __('You must be at least 18 years old to use this payment method. Please enter your correct date of birth or choose another payment method to complete your order.', 'wc-buckaroo-bpe-gateway');
         }
 
         if ($this->getFieldOrFallback('buckaroo-in3-phone', $order->get_billing_phone()) === '') {

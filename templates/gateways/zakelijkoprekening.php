@@ -20,7 +20,7 @@ $phone = $this->getScalarCheckoutField('billing_phone');
 ?>
 <fieldset id="buckaroo_zakelijkoprekening_b2b">
     <p class="form-row form-row-wide">
-        <?php esc_html_e('Voor iedereen, powered by ABN AMRO. Betaal later.', 'wc-buckaroo-bpe-gateway'); ?>
+        <?php esc_html_e('For everyone, powered by ABN AMRO. Pay later.', 'wc-buckaroo-bpe-gateway'); ?>
     </p>
 
     <?php
@@ -43,7 +43,7 @@ $phone = $this->getScalarCheckoutField('billing_phone');
             'buckaroo-zakelijkoprekening-phone',
             [
                 'type' => 'tel',
-                'label' => __('Phone:', 'wc-buckaroo-bpe-gateway'),
+                'label' => __('Phone number:', 'wc-buckaroo-bpe-gateway'),
                 'required' => true,
                 'autocomplete' => 'tel',
                 'class' => ['form-row-wide'],

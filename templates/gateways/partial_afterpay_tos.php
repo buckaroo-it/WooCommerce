@@ -58,7 +58,11 @@ if (! is_array($tos)) {
             esc_html($tosElement['label'])
         );
     }
-    $tosLabel = esc_html__('Accept Riverty conditions:', 'wc-buckaroo-bpe-gateway') . ' ' . implode(' / ', $tosLinksHtml);
+    $tosLabel = sprintf(
+        /* translators: %s: links to the Riverty terms and conditions, separated by a slash. */
+        esc_html__('Accept Riverty conditions: %s', 'wc-buckaroo-bpe-gateway'),
+        implode(' / ', $tosLinksHtml)
+    );
 }
 
 woocommerce_form_field(

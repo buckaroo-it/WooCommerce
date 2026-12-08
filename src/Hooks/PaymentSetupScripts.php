@@ -33,7 +33,7 @@ class PaymentSetupScripts
     public function __construct()
     {
         add_action('plugins_loaded', [$this, 'handlePluginsLoaded'], 0);
-        add_action('init', [$this, 'loadTranslations'], 0);
+        add_action('init', [$this, 'loadTranslations'], -1);
         add_action('change_locale', [$this, 'loadTranslations']);
         add_action('admin_enqueue_scripts', [$this, 'handleAdminAssets']);
         add_action('wp_enqueue_scripts', [$this, 'initFrontendScripts']);
@@ -62,14 +62,43 @@ class PaymentSetupScripts
         );
     }
 
+    /**
+     * Load the bundled translations, with an installed language pack filling missing entries.
+     */
     public function loadTranslations(): void
     {
         $domain = 'wc-buckaroo-bpe-gateway';
-        $locale = determine_locale();
+        $locale = basename(determine_locale());
+        $installed = WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale . '.mo';
 
-        // Load installed translations first; bundled translations fill missing entries.
-        get_translations_for_domain($domain);
-        load_textdomain($domain, dirname(BK_PLUGIN_FILE) . '/languages/' . $domain . '-' . basename($locale) . '.mo', $locale);
+        $this->unloadInstalledTranslations($domain, $locale, $installed);
+        load_textdomain($domain, dirname(BK_PLUGIN_FILE) . '/languages/' . $domain . '-' . $locale . '.mo', $locale);
+        load_textdomain($domain, $installed, $locale);
+    }
+
+    /**
+     * Unload an installed language pack loaded before the bundled translations, keeping other loaded translations.
+     */
+    private function unloadInstalledTranslations(string $domain, string $locale, string $installed): void
+    {
+        global $l10n;
+
+        if (class_exists('WP_Translation_Controller')) {
+            $controller = \WP_Translation_Controller::get_instance();
+            $controller->unload_file($installed, $domain, $locale);
+            $controller->unload_file(substr($installed, 0, -3) . '.l10n.php', $domain, $locale);
+
+            return;
+        }
+
+        $loaded = $l10n[$domain] ?? null;
+        if (
+            $loaded instanceof \MO
+            && method_exists($loaded, 'get_filename')
+            && wp_normalize_path($loaded->get_filename()) === wp_normalize_path($installed)
+        ) {
+            unload_textdomain($domain, true);
+        }
     }
 
     public function handlePluginsLoaded()
@@ -124,6 +153,11 @@ class PaymentSetupScripts
             Plugin::VERSION,
             true
         );
+        wp_localize_script(
+            'creditcard_capture',
+            'buckarooCaptureForm',
+            ['confirmCapture' => __('Are you sure you want to process this capture? This cannot be undone.', 'wc-buckaroo-bpe-gateway')]
+        );
         wp_enqueue_script(
             'buckaroo_admin_utils_js',
             $pluginDir . 'library/js/util.js',
@@ -147,7 +181,7 @@ class PaymentSetupScripts
             'buckarooAdminAjax',
             [
                 'nonce' => wp_create_nonce('buckaroo_admin_ajax'),
-                'autoConfigureConfirm' => __('This action will enable payment methods in LIVE mode based on your active Buckaroo subscriptions. This will overwrite your current payment method settings. Are you sure you want to proceed?', 'wc-buckaroo-bpe-gateway'),
+                'autoConfigureConfirm' => __('This enables payment methods in live mode based on your active Buckaroo subscriptions and overwrites your current payment method settings. Are you sure you want to continue?', 'wc-buckaroo-bpe-gateway'),
             ]
         );
     }
@@ -230,19 +264,21 @@ class PaymentSetupScripts
             wp_enqueue_script(
                 'buckaroo_apple_pay',
                 $pluginDir . 'assets/js/dist/applepay.js',
-                ['jquery', 'buckaroo_sdk'],
+                ['jquery', 'buckaroo_sdk', 'wp-i18n'],
                 $this->bundleVersion('applepay'),
                 false
             );
+            $this->setScriptTranslations('buckaroo_apple_pay');
         }
 
         wp_enqueue_script(
             'buckaroo_google_pay',
             $pluginDir . 'assets/js/dist/googlepay.js',
-            ['jquery', 'buckaroo_sdk'],
+            ['jquery', 'buckaroo_sdk', 'wp-i18n'],
             $this->bundleVersion('googlepay'),
             true
         );
+        $this->setScriptTranslations('buckaroo_google_pay');
 
         wp_localize_script(
             'buckaroo_sdk',
@@ -252,7 +288,7 @@ class PaymentSetupScripts
                 'admin_ajax_url' => admin_url('admin-ajax.php'),
                 'idin_i18n' => [
                     'general_error' => esc_html__('Something went wrong while processing your identification.', 'wc-buckaroo-bpe-gateway'),
-                    'bank_required' => esc_html__('You need to select your bank!', 'wc-buckaroo-bpe-gateway'),
+                    'bank_required' => esc_html__('Please select your bank.', 'wc-buckaroo-bpe-gateway'),
                 ],
                 'idin_nonce' => wp_create_nonce(IdinProcessor::NONCE_ACTION),
                 'payByBankLogos' => PayByBankProcessor::getIssuerLogoUrls(),
@@ -265,7 +301,7 @@ class PaymentSetupScripts
         if ($isCheckout) {
             // The classic-checkout wallet methods rely on window.BuckarooApplePay /
             // window.BuckarooGooglePay exposed by the wallet bundles.
-            $checkoutDeps = ['jquery', 'jquery-ui-datepicker', 'buckaroo_google_pay'];
+            $checkoutDeps = ['jquery', 'jquery-ui-datepicker', 'wp-i18n', 'buckaroo_google_pay'];
             if ($applePayEnabled) {
                 $checkoutDeps[] = 'buckaroo_apple_pay';
             }
@@ -276,7 +312,16 @@ class PaymentSetupScripts
                 $this->bundleVersion('checkout'),
                 true
             );
+            $this->setScriptTranslations('wc-pf-checkout');
         }
+    }
+
+    /**
+     * Register the bundled JSON translations for a script that uses wp.i18n.
+     */
+    private function setScriptTranslations(string $handle): void
+    {
+        wp_set_script_translations($handle, 'wc-buckaroo-bpe-gateway', plugin_dir_path(BK_PLUGIN_FILE) . 'languages');
     }
 
     /**

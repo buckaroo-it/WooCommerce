@@ -214,7 +214,11 @@ class Test_KlarnaCaptureOperation extends TestCase
         $this->assertSame(
             [
                 'type' => 'success',
-                'message' => sprintf('Captured 15.00 EUR for order #%s.', $order->get_order_number()),
+                'message' => sprintf(
+                    'Captured %s for order #%s.',
+                    wp_strip_all_tags(wc_price(15.00, ['currency' => 'EUR'])),
+                    $order->get_order_number()
+                ),
             ],
             get_transient($noticeKey)
         );

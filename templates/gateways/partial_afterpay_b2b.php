@@ -21,7 +21,7 @@ woocommerce_form_field(
     'buckaroo-afterpay-b2b',
     [
         'type' => 'checkbox',
-        'label' => __('Checkout for company', 'wc-buckaroo-bpe-gateway'),
+        'label' => __('Order as a company', 'wc-buckaroo-bpe-gateway'),
         'checked_value' => 'ON',
         'class' => ['form-row-wide'],
         'label_class' => ['woocommerce-form__label', 'woocommerce-form__label-for-checkbox'],
@@ -31,14 +31,14 @@ woocommerce_form_field(
 
 <div id="showB2BBuckaroo" style="display:none">
     <p class="form-row form-row-wide">
-        <?php esc_html_e('Fill required fields if bill in on the company:', 'wc-buckaroo-bpe-gateway'); ?>
+        <?php esc_html_e('If you are ordering for a company, fill in these fields:', 'wc-buckaroo-bpe-gateway'); ?>
     </p>
     <?php
     woocommerce_form_field(
         'buckaroo-afterpay-company-coc-registration',
         [
             'type' => 'text',
-            'label' => __('COC (KvK) number:', 'wc-buckaroo-bpe-gateway'),
+            'label' => __('Chamber of Commerce (KvK) number:', 'wc-buckaroo-bpe-gateway'),
             'required' => true,
             'maxlength' => 250,
             'autocomplete' => 'off',
@@ -50,7 +50,7 @@ woocommerce_form_field(
         'buckaroo-afterpay-company-name',
         [
             'type' => 'text',
-            'label' => __('Name of the organization:', 'wc-buckaroo-bpe-gateway'),
+            'label' => __('Company name:', 'wc-buckaroo-bpe-gateway'),
             'required' => true,
             'maxlength' => 250,
             'autocomplete' => 'off',

@@ -15,7 +15,7 @@ use Buckaroo\Woocommerce\Hooks\InitGateways;
  */
 class Test_ExpressCheckoutRules extends ExpressWalletTestCase
 {
-    private const LOGIN_REQUIRED = 'You must be logged in to checkout.';
+    private const LOGIN_REQUIRED = 'You must be logged in to check out.';
 
     /**
      * @dataProvider walletGateways

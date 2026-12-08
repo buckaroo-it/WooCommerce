@@ -101,23 +101,38 @@ class MigrationHandler
         if ($migrationStatus === 0) {
             return;
         }
-        $this->copy_language_files();
 
         if ($migrationStatus === -1) {
             return $this->update();
         }
         if ($migrationStatus === 1) {
-            set_transient(
-                get_current_user_id() . 'buckarooAdminNotice',
-                [
-                    'type' => 'warning',
-                    'message' => __(
-                        'You installed a previous version of Buckaroo BPE, some functionality may not work properly',
-                        'wc-buckaroo-bpe-gateway'
-                    ),
-                ]
-            );
+            $this->set_downgrade_notice();
         }
+    }
+
+    /**
+     * Warn the admin that an older plugin version than the database version is installed.
+     *
+     * @return void
+     */
+    public function set_downgrade_notice()
+    {
+        if (! did_action('init')) {
+            add_action('init', [$this, 'set_downgrade_notice']);
+
+            return;
+        }
+
+        set_transient(
+            get_current_user_id() . 'buckarooAdminNotice',
+            [
+                'type' => 'warning',
+                'message' => __(
+                    'You installed an older version of Buckaroo Payments for WooCommerce. Some features may not work properly.',
+                    'wc-buckaroo-bpe-gateway'
+                ),
+            ]
+        );
     }
 
     /**
@@ -131,31 +146,6 @@ class MigrationHandler
             $this->databaseVersion,
             Plugin::VERSION
         );
-    }
-
-    /**
-     * Copy updated language files
-     *
-     * @return void
-     */
-    protected function copy_language_files()
-    {
-        $source = dirname(BK_PLUGIN_FILE) . '/languages/';
-        $files  = array_merge(
-            glob($source . '*.po') ?: [],
-            glob($source . '*.mo') ?: []
-        );
-
-        foreach ($files as $file) {
-            if (! is_dir($file) && is_readable($file)) {
-                $dest = WP_CONTENT_DIR . '/languages/plugins/';
-
-                if (! is_dir($dest)) {
-                    wp_mkdir_p($dest);
-                }
-                copy($file, $dest . basename($file));
-            }
-        }
     }
 
     /**

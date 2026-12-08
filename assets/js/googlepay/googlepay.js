@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import * as convert from './helpers/convert.js';
 import Woocommerce from './woocommerce.js';
 import Buckaroo from './buckaroo.js';
@@ -44,7 +45,9 @@ export default class GooglePay {
         try {
             this.setupPayment();
         } catch (error) {
-            this.woocommerce.displayErrorMessage(error.message || 'Unable to initialize Google Pay.');
+            this.woocommerce.displayErrorMessage(
+                error.message || __('Unable to initialize Google Pay.', 'wc-buckaroo-bpe-gateway')
+            );
             return false;
         }
 
@@ -208,7 +211,7 @@ export default class GooglePay {
                 event.stopImmediatePropagation();
                 const message =
                     window.wc_add_to_cart_variation_params?.i18n_make_a_selection_text ||
-                    'Please choose product options before using Google Pay.';
+                    __('Please choose product options before using Google Pay.', 'wc-buckaroo-bpe-gateway');
                 this.woocommerce.displayErrorMessage(message);
             },
             true
@@ -305,7 +308,7 @@ export default class GooglePay {
                     },
                     error: {
                         reason: 'SHIPPING_ADDRESS_UNSERVICEABLE',
-                        message: 'Cannot ship to this address',
+                        message: __('Cannot ship to this address', 'wc-buckaroo-bpe-gateway'),
                         intent: 'SHIPPING_ADDRESS',
                     },
                 });
@@ -358,7 +361,7 @@ export default class GooglePay {
                 },
                 error: {
                     reason: 'SHIPPING_ADDRESS_UNSERVICEABLE',
-                    message: 'Cannot ship to this address',
+                    message: __('Cannot ship to this address', 'wc-buckaroo-bpe-gateway'),
                     intent: 'SHIPPING_ADDRESS',
                 },
             });

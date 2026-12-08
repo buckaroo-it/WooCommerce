@@ -33,11 +33,16 @@ class SepaDirectDebitProcessor extends AbstractPaymentProcessor
     public function beforeReturnHandler(ResponseParser $responseParser, string $redirectUrl)
     {
         $lines = [];
-        foreach (['MandateReference', 'MandateDate'] as $name) {
-            $value = $responseParser->getServiceParameter($name);
-            if (is_scalar($value) && (string) $value !== '') {
-                $lines[] = $name . ': ' . $value;
-            }
+        $reference = $responseParser->getServiceParameter('MandateReference');
+        if (is_scalar($reference) && (string) $reference !== '') {
+            /* translators: %s: SEPA mandate reference. */
+            $lines[] = sprintf(__('Mandate reference: %s', 'wc-buckaroo-bpe-gateway'), $reference);
+        }
+
+        $date = $responseParser->getServiceParameter('MandateDate');
+        if (is_scalar($date) && (string) $date !== '') {
+            /* translators: %s: Date of the SEPA mandate. */
+            $lines[] = sprintf(__('Mandate date: %s', 'wc-buckaroo-bpe-gateway'), $date);
         }
 
         if ($lines !== []) {
