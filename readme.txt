@@ -56,7 +56,7 @@ The plugin is built and maintained by Buckaroo, so new payment methods, logos an
 * Klarna
 * MB Way
 * Multibanco
-* PayByBank
+* Pay By Bank
 * PayPal
 * PayPerEmail
 * Przelewy24
@@ -74,7 +74,7 @@ Which methods you can offer depends on the subscriptions active on your Buckaroo
 
 = Before you start =
 
-You need a Buckaroo account to use this plugin. Create one via [buckaroo.eu](https://signup.buckaroo.nl/?country=NL&lang=en) (English) or [buckaroo.nl](https://signup.buckaroo.nl/?country=NL&lang=nl) (Dutch). Once your account is active, you configure the plugin with the Store key, Secret key and Merchant key from your Buckaroo Plaza.
+You need a Buckaroo account to use this plugin. [Create your Buckaroo account](https://signup.buckaroo.nl/?lang=en) if you do not have one yet. Once your account is active, you configure the plugin with the Store key and Secret key from your Buckaroo Plaza.
 
 = Documentation and support =
 
@@ -85,7 +85,7 @@ Step by step setup instructions are in the [WooCommerce installation guide](http
 1. Make sure WooCommerce is installed and active, and that you have a Buckaroo account.
 2. Install the plugin through Plugins > Add New in your WordPress Administration, or upload the plugin folder to `/wp-content/plugins/`.
 3. Activate the plugin through the Plugins screen.
-4. Go to WooCommerce > Settings > Payments > Buckaroo and enter your Store key, Secret key and Merchant key.
+4. Go to WooCommerce > Settings > Payments > Buckaroo and enter your Store key and Secret key.
 5. Use the Automatic Configuration button to enable the payment methods that match your Buckaroo subscriptions, or enable and configure them one by one.
 6. Set the push URL in your Buckaroo Plaza as described in the [installation guide](https://docs.buckaroo.io/docs/woocommerce-installation), so order statuses are updated automatically.
 
@@ -95,7 +95,7 @@ Full instructions, including the settings for each payment method, are in the [W
 
 = Do I need a Buckaroo account? =
 
-Yes. The plugin sends transactions to the Buckaroo payment platform, so you need an active Buckaroo account. You can request one via [buckaroo.eu](https://www.buckaroo.eu/sign-up) or [buckaroo.nl](https://www.buckaroo.nl/account-aanmaken).
+Yes. The plugin sends transactions to the Buckaroo payment platform, so you need an active Buckaroo account. [Create your Buckaroo account](https://signup.buckaroo.nl/?lang=en) if you do not have one yet.
 
 = Does the plugin work with the block-based checkout? =
 
@@ -119,10 +119,14 @@ The plugin ships with translations and you can [translate it into your own langu
 
 == Screenshots ==
 
-1. Enable and manage the payment methods your customers expect, all from one screen.
+1. Customers choose from the payment methods they know, each shown with its own name and logo in the classic and the block checkout.
 2. Apple Pay, Google Pay and PayPal Express appear on the product, cart and checkout pages, so customers can check out in a single tap.
-3. Buckaroo Hosted Fields keep customers on your checkout page while Buckaroo securely handles the card data.
-4. Add your API credentials and use auto-configure to enable all your active payment methods at once.
+3. In the block checkout the express buttons come before the form, and the wallet supplies the address.
+4. Buckaroo Hosted Fields keep customers on your checkout page while Buckaroo securely handles the card data.
+5. Accept gift cards such as VVV Cadeaukaart, Fashioncheque and YourGift, and decide which ones your shop accepts.
+6. Refund an order in full or in part from the WooCommerce order screen.
+7. Send a PayPerEmail or create a PayLink from an unpaid order to request payment by email or link.
+8. Add your API credentials and use auto-configure to enable all your active payment methods at once.
 
 == External services ==
 
