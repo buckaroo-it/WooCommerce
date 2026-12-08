@@ -58,7 +58,7 @@ class Test_RequestInputHandling extends WP_UnitTestCase
 
     public function test_client_ip_from_an_unconfigured_private_address_is_the_remote_address(): void
     {
-        $_SERVER['HTTP_X_FORWARDED_FOR'] = '1.2.3.4';
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.10';
         $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
 
         $this->assertSame('10.0.0.1', $this->clientIp());
