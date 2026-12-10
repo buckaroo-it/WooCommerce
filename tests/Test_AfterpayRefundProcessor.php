@@ -13,10 +13,11 @@ class Test_AfterpayRefundProcessor extends TestCase
 
         $processor = $this->getMockBuilder(AfterpayNewRefundProcessor::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['getRefundedLineItems', 'getAllArticlesWithRefundType', 'getPartialRefundArticles', 'buildPartialAmountArticles'])
+            ->onlyMethods(['getRefundedLineItems', 'getAllArticlesWithRefundType', 'getPartialRefundArticles', 'buildPartialAmountArticles', 'getAmount'])
             ->getMock();
 
         $processor->method('getRefundedLineItems')->willReturn($line_items);
+        $processor->method('getAmount')->willReturn(10.00);
         $processor->expects($this->once())
             ->method('getPartialRefundArticles')
             ->with($line_items)
@@ -28,6 +29,83 @@ class Test_AfterpayRefundProcessor extends TestCase
 
         $this->assertCount(1, $result);
         $this->assertEquals(42, $result[0]['identifier']);
+    }
+
+    public function test_get_refund_articles_falls_back_to_amount_articles_when_itemized_sum_differs()
+    {
+        // Line refunded by amount only: articles don't add up.
+        $line_items = [['item_id' => 42, 'qty' => 1]];
+        $synthesized = [['identifier' => 42, 'price' => 13.30, 'quantity' => 1, 'refundType' => 'Return']];
+
+        $processor = $this->getMockBuilder(AfterpayNewRefundProcessor::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getRefundedLineItems', 'getPartialRefundArticles', 'buildPartialAmountArticles', 'getAllArticlesWithRefundType', 'getAmount'])
+            ->getMock();
+
+        $processor->method('getRefundedLineItems')->willReturn($line_items);
+        $processor->method('getAmount')->willReturn(13.30);
+        $processor->method('getPartialRefundArticles')
+            ->willReturn([['identifier' => 'BuckarooFee', 'price' => 1.20, 'quantity' => 1, 'refundType' => 'Return']]);
+        $processor->method('buildPartialAmountArticles')->willReturn($synthesized);
+        $processor->expects($this->never())->method('getAllArticlesWithRefundType');
+
+        $this->assertEquals($synthesized, $this->invokeProtected($processor, 'getRefundArticles'));
+    }
+
+    public function test_match_articles_keeps_articles_that_add_up()
+    {
+        $articles = [
+            ['identifier' => 7, 'price' => 60.50, 'quantity' => 2],
+            ['identifier' => 'BuckarooFee', 'price' => 1.20, 'quantity' => 1],
+        ];
+
+        $this->assertSame($articles, $this->matchArticles($articles, 122.20));
+    }
+
+    public function test_match_articles_puts_a_rounding_cent_on_a_single_quantity_article()
+    {
+        $result = $this->matchArticles([
+            ['identifier' => 7, 'price' => 4.03, 'quantity' => 2],
+            ['identifier' => 'BuckarooFee', 'price' => 1.20, 'quantity' => 1],
+        ], 9.27);
+
+        $this->assertSame([
+            ['identifier' => 7, 'price' => 4.03, 'quantity' => 2],
+            ['identifier' => 'BuckarooFee', 'price' => 1.21, 'quantity' => 1],
+        ], $result);
+    }
+
+    public function test_match_articles_splits_off_one_unit_when_no_article_has_quantity_one()
+    {
+        $result = $this->matchArticles([
+            ['identifier' => 7, 'price' => 4.03, 'quantity' => 2, 'refundType' => 'Return'],
+        ], 8.07);
+
+        $this->assertSame([
+            ['identifier' => 7, 'price' => 4.03, 'quantity' => 1, 'refundType' => 'Return'],
+            ['identifier' => 7, 'price' => 4.04, 'quantity' => 1, 'refundType' => 'Return'],
+        ], $result);
+    }
+
+    public function test_match_articles_takes_off_a_cent_when_the_articles_round_up()
+    {
+        // 2 of 3 units of 12.20: unit 4.07, refund 8.13 (6.72 + 1.41).
+        $result = $this->matchArticles([
+            ['identifier' => 7, 'price' => 4.07, 'quantity' => 2],
+        ], 8.13);
+
+        $this->assertSame([
+            ['identifier' => 7, 'price' => 4.07, 'quantity' => 1],
+            ['identifier' => 7, 'price' => 4.06, 'quantity' => 1],
+        ], $result);
+    }
+
+    public function test_match_articles_returns_null_when_the_difference_is_more_than_rounding()
+    {
+        // 2 units can be off by at most 2 cents.
+        $this->assertNull($this->matchArticles([
+            ['identifier' => 7, 'price' => 4.03, 'quantity' => 2],
+        ], 8.09));
     }
 
     public function test_get_refund_articles_uses_partial_amount_fallback_when_available()
@@ -175,6 +253,17 @@ class Test_AfterpayRefundProcessor extends TestCase
         $this->assertEquals('Return', $result[0]['refundType']);
         // AfterpayNewRefundProcessor adds vatPercentage via getVatData override.
         $this->assertEquals(21.0, $result[0]['vatPercentage']);
+    }
+
+    private function matchArticles(array $articles, float $amount): ?array
+    {
+        $processor = $this->getMockBuilder(AfterpayNewRefundProcessor::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getAmount'])
+            ->getMock();
+        $processor->method('getAmount')->willReturn($amount);
+
+        return $this->invokeProtected($processor, 'matchArticlesToRefundAmount', [$articles]);
     }
 
     private function newProcessorWithOrder($order)

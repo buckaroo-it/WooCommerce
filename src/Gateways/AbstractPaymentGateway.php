@@ -1399,19 +1399,35 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
             return [];
         }
 
+        // Fee and shipping are part of the refund amount, so return them too.
         $line_items = [];
-        foreach ($match->get_items('line_item') as $refund_item) {
+        foreach ($match->get_items(['line_item', 'fee', 'shipping']) as $refund_item) {
             $refunded_item_id = (int) $refund_item->get_meta('_refunded_item_id');
-            $qty = abs((int) $refund_item->get_quantity());
+            if ($refunded_item_id <= 0) {
+                continue;
+            }
 
-            if ($refunded_item_id <= 0 || $qty <= 0) {
+            $type = $refund_item->get_type();
+            $total = abs((float) $refund_item->get_total());
+            $total_tax = abs((float) $refund_item->get_total_tax());
+
+            if ($type === 'line_item') {
+                $qty = abs((int) $refund_item->get_quantity());
+            } else {
+                // No quantity on fee and shipping lines: count once if refunded.
+                $qty = round($total + $total_tax, 2) > 0 ? 1 : 0;
+            }
+
+            if ($qty <= 0) {
                 continue;
             }
 
             $line_items[] = [
                 'item_id' => $refunded_item_id,
                 'qty' => $qty,
-                'total' => abs((float) $refund_item->get_total()),
+                'total' => $total,
+                'total_tax' => $total_tax,
+                'type' => $type,
             ];
         }
 
