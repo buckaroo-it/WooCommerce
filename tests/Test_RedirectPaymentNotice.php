@@ -205,7 +205,9 @@ class Test_RedirectPaymentNotice extends TestCase
             $paymentGateways->payment_gateways = $previousGateways;
         }
 
-        $this->assertSame('Pay <strong>now</strong>alert(1)', $blocksData[0]['description']);
+        // WordPress 7.2 also drops the script content, older versions keep it as text.
+        $this->assertStringStartsWith('Pay <strong>now</strong>', $blocksData[0]['description']);
+        $this->assertStringNotContainsString('<script', $blocksData[0]['description']);
     }
 
     public function test_developer_can_replace_redirect_notice_text_safely(): void
