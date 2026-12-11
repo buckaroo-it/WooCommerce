@@ -15,14 +15,15 @@ abstract class AbstractProcessor extends WC_Payment_Gateway
      *
      * REMOTE_ADDR is used, unless it belongs to a trusted proxy: then the
      * nearest address in X-Forwarded-For that is not a trusted proxy is used.
-     * Private and reserved addresses count as trusted proxies; other proxies
-     * can be added with the `buckaroo_trusted_proxies` filter.
+     * Only the proxies configured with the `buckaroo_trusted_proxies` filter
+     * are trusted.
      */
     protected function getIp(): string
     {
         $client = $this->getServerIp('REMOTE_ADDR');
+        $proxies = $this->getTrustedProxies();
 
-        if ($client === '' || ! $this->isTrustedProxy($client)) {
+        if ($client === '' || ! $this->isTrustedProxy($client, $proxies)) {
             return $client;
         }
 
@@ -39,7 +40,7 @@ abstract class AbstractProcessor extends WC_Payment_Gateway
 
             $client = $hop;
 
-            if (! $this->isTrustedProxy($hop)) {
+            if (! $this->isTrustedProxy($hop, $proxies)) {
                 break;
             }
         }
@@ -73,7 +74,20 @@ abstract class AbstractProcessor extends WC_Payment_Gateway
         return $ip;
     }
 
-    private function isTrustedProxy(string $ip): bool
+    /**
+     * @param  string[]  $proxies  Packed addresses from getTrustedProxies().
+     */
+    private function isTrustedProxy(string $ip, array $proxies): bool
+    {
+        return in_array(inet_pton($ip), $proxies, true);
+    }
+
+    /**
+     * Proxies from the `buckaroo_trusted_proxies` filter, as packed addresses.
+     *
+     * @return string[]
+     */
+    private function getTrustedProxies(): array
     {
         /**
          * IP addresses of reverse proxies or load balancers in front of the
@@ -83,11 +97,21 @@ abstract class AbstractProcessor extends WC_Payment_Gateway
          */
         $proxies = apply_filters('buckaroo_trusted_proxies', []);
 
-        if (is_array($proxies) && in_array($ip, $proxies, true)) {
-            return true;
+        if (! is_array($proxies)) {
+            return [];
         }
 
-        return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+        $trusted = [];
+
+        foreach ($proxies as $proxy) {
+            $proxy = is_string($proxy) ? $this->normalizeIp(trim($proxy)) : '';
+
+            if ($proxy !== '') {
+                $trusted[] = inet_pton($proxy);
+            }
+        }
+
+        return $trusted;
     }
 
     /**

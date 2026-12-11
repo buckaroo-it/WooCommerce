@@ -56,28 +56,62 @@ class Test_RequestInputHandling extends WP_UnitTestCase
         $this->assertSame('198.51.100.4', $this->clientIp());
     }
 
-    public function test_client_ip_behind_a_private_proxy_uses_the_nearest_forwarded_address(): void
+    public function test_client_ip_from_an_unconfigured_private_address_is_the_remote_address(): void
+    {
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.10';
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+
+        $this->assertSame('10.0.0.1', $this->clientIp());
+    }
+
+    public function test_client_ip_behind_a_configured_proxy_uses_the_nearest_forwarded_address(): void
     {
         $_SERVER['HTTP_X_FORWARDED_FOR'] = '192.0.2.1, 203.0.113.7, 10.0.0.2';
         $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
 
-        $this->assertSame('203.0.113.7', $this->clientIp());
+        $this->withTrustedProxies(['10.0.0.1', '10.0.0.2'], function () {
+            $this->assertSame('203.0.113.7', $this->clientIp());
+        });
     }
 
-    public function test_client_ip_behind_a_filtered_proxy_uses_the_forwarded_address(): void
+    public function test_client_ip_behind_a_configured_proxy_skips_only_configured_hops(): void
+    {
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7, 10.0.0.2';
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+
+        $this->withTrustedProxies(['10.0.0.1'], function () {
+            $this->assertSame('10.0.0.2', $this->clientIp());
+        });
+    }
+
+    public function test_client_ip_behind_a_configured_public_proxy_uses_the_forwarded_address(): void
     {
         $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7';
         $_SERVER['REMOTE_ADDR'] = '198.51.100.9';
-        $trust = static function () {
-            return ['198.51.100.9'];
-        };
-        add_filter('buckaroo_trusted_proxies', $trust);
 
-        try {
+        $this->withTrustedProxies(['198.51.100.9'], function () {
             $this->assertSame('203.0.113.7', $this->clientIp());
-        } finally {
-            remove_filter('buckaroo_trusted_proxies', $trust);
-        }
+        });
+    }
+
+    public function test_client_ip_behind_a_configured_ipv6_proxy_uses_the_forwarded_address(): void
+    {
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7';
+        $_SERVER['REMOTE_ADDR'] = 'fd00::1';
+
+        $this->withTrustedProxies(['fd00:0:0:0:0:0:0:1'], function () {
+            $this->assertSame('203.0.113.7', $this->clientIp());
+        });
+    }
+
+    public function test_client_ip_ignores_invalid_configured_proxies(): void
+    {
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7';
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+
+        $this->withTrustedProxies(['10.0.0.0/8', ['10.0.0.1'], 10], function () {
+            $this->assertSame('10.0.0.1', $this->clientIp());
+        });
     }
 
     public function test_client_ip_behind_a_proxy_stops_at_an_invalid_forwarded_entry(): void
@@ -85,7 +119,9 @@ class Test_RequestInputHandling extends WP_UnitTestCase
         $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7, unknown';
         $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
 
-        $this->assertSame('10.0.0.1', $this->clientIp());
+        $this->withTrustedProxies(['10.0.0.1'], function () {
+            $this->assertSame('10.0.0.1', $this->clientIp());
+        });
     }
 
     public function test_client_ip_falls_back_to_the_remote_address(): void
@@ -198,6 +234,20 @@ class Test_RequestInputHandling extends WP_UnitTestCase
         $_SERVER['REQUEST_URI'] = '/product/caf%C3%A9/?x=1';
 
         $this->assertSame('/product/caf%C3%A9/', LoggerStorage::request_context()['REQUEST_PATH']);
+    }
+
+    private function withTrustedProxies(array $proxies, callable $test): void
+    {
+        $trust = static function () use ($proxies) {
+            return $proxies;
+        };
+        add_filter('buckaroo_trusted_proxies', $trust);
+
+        try {
+            $test();
+        } finally {
+            remove_filter('buckaroo_trusted_proxies', $trust);
+        }
     }
 
     private function clientIp(): string
