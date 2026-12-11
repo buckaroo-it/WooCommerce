@@ -272,9 +272,11 @@ class GeneralSettings extends WC_Settings_Page
             /* Translators: %s Payment gateway name. */
             $toggle_disabled_label = sprintf(__('The "%s" payment method is currently disabled', 'wc-buckaroo-bpe-gateway'), $method_title);
             $toggle_label          = $is_enabled ? $toggle_enabled_label : $toggle_disabled_label;
+            $toggle_enabled_text   = __('Yes', 'wc-buckaroo-bpe-gateway');
+            $toggle_disabled_text  = __('No', 'wc-buckaroo-bpe-gateway');
             ?>
-        <a class="wc-payment-gateway-method-toggle-enabled" href="<?php echo esc_url($manage_url); ?>" title="<?php echo esc_attr($toggle_label); ?>" data-enabled-label="<?php echo esc_attr($toggle_enabled_label); ?>" data-disabled-label="<?php echo esc_attr($toggle_disabled_label); ?>">
-            <span class="woocommerce-input-toggle <?php echo esc_attr($is_enabled ? 'woocommerce-input-toggle--enabled' : 'woocommerce-input-toggle--disabled'); ?>" aria-label="<?php echo esc_attr($toggle_label); ?>"><?php echo esc_html($is_enabled ? __('Yes', 'wc-buckaroo-bpe-gateway') : __('No', 'wc-buckaroo-bpe-gateway')); ?></span>
+        <a class="wc-payment-gateway-method-toggle-enabled" href="<?php echo esc_url($manage_url); ?>" title="<?php echo esc_attr($toggle_label); ?>" aria-label="<?php echo esc_attr($toggle_label); ?>" data-enabled-label="<?php echo esc_attr($toggle_enabled_label); ?>" data-disabled-label="<?php echo esc_attr($toggle_disabled_label); ?>">
+            <span class="woocommerce-input-toggle <?php echo esc_attr($is_enabled ? 'woocommerce-input-toggle--enabled' : 'woocommerce-input-toggle--disabled'); ?>" data-enabled-text="<?php echo esc_attr($toggle_enabled_text); ?>" data-disabled-text="<?php echo esc_attr($toggle_disabled_text); ?>"><?php echo esc_html($is_enabled ? $toggle_enabled_text : $toggle_disabled_text); ?></span>
         </a>
         <?php endif; ?>
         <a href="<?php echo esc_url($manage_url); ?>" class="buckaroo-payment-card-settings" title="<?php echo esc_attr__('Settings', 'wc-buckaroo-bpe-gateway'); ?>">

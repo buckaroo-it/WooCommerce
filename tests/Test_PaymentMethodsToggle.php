@@ -53,6 +53,10 @@ class Test_PaymentMethodsToggle extends WP_Ajax_UnitTestCase
         $this->assertStringContainsString('data-disabled-label="Inactive"', $card);
         $this->assertStringContainsString('data-enabled-label="The &quot;Buckaroo Alipay&quot; payment method is currently enabled"', $card);
         $this->assertStringContainsString('data-disabled-label="The &quot;Buckaroo Alipay&quot; payment method is currently disabled"', $card);
+        $state = $enabled === 'yes' ? 'enabled' : 'disabled';
+        $this->assertMatchesRegularExpression('/<a class="wc-payment-gateway-method-toggle-enabled"[^>]* aria-label="The &quot;Buckaroo Alipay&quot; payment method is currently ' . $state . '"/', $card, 'The link carries the label');
+        $this->assertDoesNotMatchRegularExpression('/<span class="woocommerce-input-toggle[^>]* aria-label=/', $card, 'The toggle span has no label of its own');
+        $this->assertStringContainsString('data-enabled-text="Yes" data-disabled-text="No">' . ($enabled === 'yes' ? 'Yes' : 'No') . '</span>', $card);
     }
 
     public static function cardStates(): array

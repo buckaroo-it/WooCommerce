@@ -134,8 +134,10 @@
             .then(function (result) {
                 if (result.success) {
                     showGatewayState(card, link, toggle, result.data === true);
-                } else {
+                } else if (result.data === 'needs_setup') {
                     openSettings();
+                } else {
+                    window.location.reload();
                 }
             })
             .catch(openSettings);
@@ -144,7 +146,8 @@
     function showGatewayState(card, link, toggle, enabled) {
         var label = link.getAttribute(enabled ? 'data-enabled-label' : 'data-disabled-label');
         link.setAttribute('title', label);
-        toggle.setAttribute('aria-label', label);
+        link.setAttribute('aria-label', label);
+        toggle.textContent = toggle.getAttribute(enabled ? 'data-enabled-text' : 'data-disabled-text');
         toggle.classList.remove(
             'woocommerce-input-toggle--loading',
             'woocommerce-input-toggle--enabled',

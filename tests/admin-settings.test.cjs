@@ -68,7 +68,14 @@ function load({ settings, globals = {}, byId = {}, bySelector = {}, bySelectorAl
         querySelector: selector => bySelector[selector] || null,
         querySelectorAll: selector => bySelectorAll[selector] || [],
     });
-    const context = vm.createContext({ document, URL, URLSearchParams, fetch, location: { href } });
+    const location = {
+        href,
+        reloads: 0,
+        reload() {
+            this.reloads++;
+        },
+    };
+    const context = vm.createContext({ document, URL, URLSearchParams, fetch, location });
     context.window = context;
     if (settings !== undefined) {
         context.buckarooAdminSettings = settings;
@@ -242,6 +249,8 @@ function gatewayCard(enabled) {
     });
     const toggle = element({
         classes: ['woocommerce-input-toggle', enabled ? 'woocommerce-input-toggle--enabled' : 'woocommerce-input-toggle--disabled'],
+        attributes: { 'data-enabled-text': 'Yes', 'data-disabled-text': 'No' },
+        textContent: enabled ? 'Yes' : 'No',
     });
     const link = element({
         parent: card,
@@ -309,7 +318,8 @@ test('switching an enabled method off posts to the WooCommerce toggle action and
     await settled();
 
     assert.deepEqual(page.toggle.classList.toArray(), ['woocommerce-input-toggle', 'woocommerce-input-toggle--disabled']);
-    assert.equal(page.toggle.getAttribute('aria-label'), 'Alipay is disabled');
+    assert.equal(page.link.getAttribute('aria-label'), 'Alipay is disabled');
+    assert.equal(page.toggle.textContent, 'No');
     assert.equal(page.link.getAttribute('title'), 'Alipay is disabled');
     assert.deepEqual(page.pill.classList.toArray(), ['bk-status--disabled', 'bk-status-pill']);
     assert.equal(page.label.textContent, 'Inactive');
@@ -324,6 +334,8 @@ test('switching a disabled method on shows it in its mode again', async () => {
 
     assert.deepEqual(page.toggle.classList.toArray(), ['woocommerce-input-toggle', 'woocommerce-input-toggle--enabled']);
     assert.equal(page.link.getAttribute('title'), 'Alipay is enabled');
+    assert.equal(page.link.getAttribute('aria-label'), 'Alipay is enabled');
+    assert.equal(page.toggle.textContent, 'Yes');
     assert.deepEqual(page.pill.classList.toArray(), ['bk-status--test', 'bk-status-pill']);
     assert.equal(page.label.textContent, 'Test');
 });
@@ -345,6 +357,19 @@ test('a method that needs setup opens its settings page', async () => {
 
     assert.equal(page.location.href, page.link.getAttribute('href'));
     assert.equal(page.label.textContent, 'Inactive', 'The state is not changed');
+});
+
+test('a method WooCommerce no longer knows reloads the list instead of opening its settings', async () => {
+    // A separate card switched off here is no longer registered, or the nonce expired (-1)
+    for (const reply of [{ success: false, data: 'invalid_gateway_id' }, -1]) {
+        const page = togglePage(false, reply);
+
+        click(page.link);
+        await settled();
+
+        assert.equal(page.location.reloads, 1, JSON.stringify(reply));
+        assert.equal(page.location.href, 'https://shop.test/wp-admin/admin.php?page=wc-settings', 'The settings page is not opened');
+    }
 });
 
 test('a failed request opens the settings page instead', async () => {
