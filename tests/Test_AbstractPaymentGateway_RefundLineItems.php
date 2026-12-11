@@ -207,6 +207,41 @@ class Test_AbstractPaymentGateway_RefundLineItems extends TestCase
         $this->assertSame(42, $result[0]['item_id']);
     }
 
+    public function test_extracts_refunded_fee_and_shipping_lines_with_their_tax()
+    {
+        $refund = $this->makeRefund(90, 128.25, [
+            $this->makeRefundItem(['_refunded_item_id' => 42], -2, -100.00, -21.00),
+            $this->makeRefundItem(['_refunded_item_id' => 43], 1, -0.99, -0.21, \WC_Order_Item_Fee::class),
+            $this->makeRefundItem(['_refunded_item_id' => 44], 1, -5.00, -1.05, \WC_Order_Item_Shipping::class),
+        ]);
+
+        $order = $this->createMock(\WC_Order::class);
+        $order->method('get_refunds')->willReturn([$refund]);
+
+        $result = $this->invokeProtected($this->newGateway(), 'getRefundedLineItemsFromOrder', [$order, 128.25]);
+
+        $this->assertCount(3, $result);
+        $this->assertSame(['item_id' => 42, 'qty' => 2, 'total' => 100.0, 'total_tax' => 21.0, 'type' => 'line_item'], $result[0]);
+        $this->assertSame(['item_id' => 43, 'qty' => 1, 'total' => 0.99, 'total_tax' => 0.21, 'type' => 'fee'], $result[1]);
+        $this->assertSame(['item_id' => 44, 'qty' => 1, 'total' => 5.0, 'total_tax' => 1.05, 'type' => 'shipping'], $result[2]);
+    }
+
+    public function test_skips_fee_line_without_refunded_amount()
+    {
+        $refund = $this->makeRefund(91, 10.00, [
+            $this->makeRefundItem(['_refunded_item_id' => 42], -1, -10.00),
+            $this->makeRefundItem(['_refunded_item_id' => 43], 1, 0.0, 0.0, \WC_Order_Item_Fee::class),
+        ]);
+
+        $order = $this->createMock(\WC_Order::class);
+        $order->method('get_refunds')->willReturn([$refund]);
+
+        $result = $this->invokeProtected($this->newGateway(), 'getRefundedLineItemsFromOrder', [$order, 10.00]);
+
+        $this->assertCount(1, $result);
+        $this->assertSame(42, $result[0]['item_id']);
+    }
+
     private function newGateway()
     {
         return $this->getMockBuilder(AbstractPaymentGateway::class)
@@ -220,16 +255,16 @@ class Test_AbstractPaymentGateway_RefundLineItems extends TestCase
         $refund = $this->createMock(\WC_Order_Refund::class);
         $refund->method('get_id')->willReturn($id);
         $refund->method('get_amount')->willReturn((string) $amount);
-        $refund->method('get_items')->with('line_item')->willReturn($line_items);
+        $refund->method('get_items')->with(['line_item', 'fee', 'shipping'])->willReturn($line_items);
 
         return $refund;
     }
 
-    private function makeRefundItem(array $meta, int $quantity, float $total)
+    private function makeRefundItem(array $meta, int $quantity, float $total, float $total_tax = 0.0, string $class = \WC_Order_Item_Product::class)
     {
-        $item = $this->getMockBuilder(\WC_Order_Item_Product::class)
+        $item = $this->getMockBuilder($class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['get_meta', 'get_quantity', 'get_total'])
+            ->onlyMethods(['get_meta', 'get_quantity', 'get_total', 'get_total_tax'])
             ->getMock();
 
         $item->method('get_meta')->willReturnCallback(
@@ -237,6 +272,7 @@ class Test_AbstractPaymentGateway_RefundLineItems extends TestCase
         );
         $item->method('get_quantity')->willReturn($quantity);
         $item->method('get_total')->willReturn((string) $total);
+        $item->method('get_total_tax')->willReturn((string) $total_tax);
 
         return $item;
     }
