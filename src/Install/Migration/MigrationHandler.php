@@ -8,6 +8,7 @@ use Buckaroo\Woocommerce\Install\Migration\Versions\SetupTransactionsAndLogs;
 use Buckaroo\Woocommerce\Services\Logger;
 use Throwable;
 use Buckaroo\Woocommerce\Install\Migration\Versions\DisableAutoloadForSettings;
+use Buckaroo\Woocommerce\Install\Migration\Versions\KeepTransferSendMailOff;
 use Buckaroo\Woocommerce\Install\Migration\Versions\MigrateIdealToIdealWero;
 use Buckaroo\Woocommerce\Install\Migration\Versions\MigrateKlarnaPayLaterLabels;
 use Buckaroo\Woocommerce\Install\Migration\Versions\MigrateOrderMetaToHpos;
@@ -70,7 +71,12 @@ class MigrationHandler
             delete_transient('buckaroo_plugin_updated');
         }
 
-        if (get_transient('buckaroo_plugin_updated')) {
+        // Files replaced outside the WordPress updater (FTP, deploy, zip upload)
+        // set no transient, so an older database version also triggers the update.
+        $databaseIsOlder = Install::isInstalled()
+            && version_compare((string) $this->databaseVersion, Plugin::VERSION, '<');
+
+        if ($databaseIsOlder || get_transient('buckaroo_plugin_updated')) {
             try {
                 $this->handle();
                 delete_transient('buckaroo_plugin_updated');
@@ -189,6 +195,7 @@ class MigrationHandler
             new MigrateIdealToIdealWero(),
             new MigrateKlarnaPayLaterLabels(),
             new MigrateOrderMetaToHpos(),
+            new KeepTransferSendMailOff(),
         ];
     }
 
