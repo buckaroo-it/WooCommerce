@@ -484,6 +484,12 @@ class AbstractPaymentGateway extends WC_Payment_Gateway
         return parent::is_available() && static::hasRequiredCredentials($this->settings);
     }
 
+    /** Missing credentials make WooCommerce's enable toggle open the settings page instead. */
+    public function needs_setup()
+    {
+        return ! static::hasRequiredCredentials($this->settings);
+    }
+
     /**
      * Init class fields from settings
      *

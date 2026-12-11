@@ -87,10 +87,85 @@
         });
     }
 
+    /**
+     * The "Enabled" toggles on the Payment Methods page. WooCommerce's own handler
+     * only works inside its gateway table, so this posts to the same AJAX action
+     * with the nonce WooCommerce gives shop managers.
+     */
+    function initGatewayToggles() {
+        var nonce = ((window.woocommerce_admin || {}).nonces || {}).gateway_toggle;
+        if (!nonce) {
+            return;
+        }
+
+        document
+            .querySelectorAll('.buckaroo-gateway-list .wc-payment-gateway-method-toggle-enabled')
+            .forEach(function (link) {
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    toggleGateway(link, nonce);
+                });
+            });
+    }
+
+    function toggleGateway(link, nonce) {
+        var toggle = link.querySelector('.woocommerce-input-toggle');
+        if (toggle.classList.contains('woocommerce-input-toggle--loading')) {
+            return;
+        }
+        toggle.classList.add('woocommerce-input-toggle--loading');
+
+        var card = link.closest('.buckaroo-gateway-list__card');
+        var body = new URLSearchParams({
+            action: 'woocommerce_toggle_gateway_enabled',
+            security: nonce,
+            gateway_id: card.getAttribute('data-gateway_id'),
+        });
+
+        // Setup needed or a failed request: open the method's settings instead
+        function openSettings() {
+            window.location.href = link.getAttribute('href');
+        }
+
+        fetch(window.ajaxurl, { method: 'POST', credentials: 'same-origin', body: body })
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (result) {
+                if (result.success) {
+                    showGatewayState(card, link, toggle, result.data === true);
+                } else {
+                    openSettings();
+                }
+            })
+            .catch(openSettings);
+    }
+
+    function showGatewayState(card, link, toggle, enabled) {
+        var label = link.getAttribute(enabled ? 'data-enabled-label' : 'data-disabled-label');
+        link.setAttribute('title', label);
+        toggle.setAttribute('aria-label', label);
+        toggle.classList.remove(
+            'woocommerce-input-toggle--loading',
+            'woocommerce-input-toggle--enabled',
+            'woocommerce-input-toggle--disabled'
+        );
+        toggle.classList.add(enabled ? 'woocommerce-input-toggle--enabled' : 'woocommerce-input-toggle--disabled');
+
+        var pill = card.querySelector('.bk-status-pill');
+        var enabledClass = pill.getAttribute('data-enabled-class');
+        pill.classList.remove(enabledClass, 'bk-status--disabled');
+        pill.classList.add(enabled ? enabledClass : 'bk-status--disabled');
+        pill.querySelector('.bk-status-pill-label').textContent = pill.getAttribute(
+            enabled ? 'data-enabled-label' : 'data-disabled-label'
+        );
+    }
+
     function init() {
         initHostedFieldsRows();
         scrollCurrentSectionIntoView();
         initLogSearch();
+        initGatewayToggles();
     }
 
     if (document.readyState === 'loading') {
