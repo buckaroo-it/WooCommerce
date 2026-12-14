@@ -19,3 +19,20 @@ export const matchesDayFirstDate = (text, date) => {
         date.getFullYear() === Number(match[4])
     );
 };
+
+// Observer response for the block checkout onCheckoutFail event.
+export const getCheckoutFailResponse = (processingResponse, emitResponse, fallbackMessage) => {
+    const paymentError = processingResponse?.paymentDetails?.errorMessage;
+
+    // WooCommerce already shows the message of a failed checkout request; returning a
+    // message here as well would show the error twice.
+    if (!paymentError && processingResponse?.message) {
+        return true;
+    }
+
+    return {
+        type: emitResponse.responseTypes.FAIL,
+        message: paymentError || fallbackMessage,
+        messageContext: emitResponse.noticeContexts.PAYMENTS,
+    };
+};

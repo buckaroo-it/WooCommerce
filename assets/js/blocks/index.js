@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import DefaultPayment from './gateways/default_payment';
-import { convertUnderScoreToDash, decodeHtmlEntities } from './utils/utils';
+import { convertUnderScoreToDash, decodeHtmlEntities, getCheckoutFailResponse } from './utils/utils';
 import BuckarooLabel from './components/BuckarooLabel';
 import BuckarooApplepay from './components/BuckarooApplepay';
 import BuckarooGooglepay from './components/BuckarooGooglepay';
@@ -35,14 +35,13 @@ function BuckarooComponent({ wc, billing, gateway, eventRegistration, emitRespon
     };
 
     useEffect(() => {
-        const unsubscribe = eventRegistration.onCheckoutFail(props => {
-            setErrorMessage(props.processingResponse.paymentDetails.errorMessage);
-            return {
-                type: emitResponse.responseTypes.FAIL,
-                errorMessage: 'Error',
-                message: __('An error occurred. Please try again.', 'wc-buckaroo-bpe-gateway'),
-            };
-        });
+        const unsubscribe = eventRegistration.onCheckoutFail(props =>
+            getCheckoutFailResponse(
+                props.processingResponse,
+                emitResponse,
+                __('An error occurred. Please try again.', 'wc-buckaroo-bpe-gateway')
+            )
+        );
         return () => unsubscribe();
     }, []);
 
