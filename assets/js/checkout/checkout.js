@@ -1,14 +1,11 @@
-import BuckarooPayByBank from './payments/paybybank';
 import BuckarooApplePayCheckout from './payments/applepay';
 import BuckarooGooglePayCheckout from './payments/googlepay';
 
 class BuckarooCheckout {
     listen() {
-        const paybyBank = new BuckarooPayByBank();
         const applePay = new BuckarooApplePayCheckout();
         const googlePay = new BuckarooGooglePayCheckout();
         const self = this;
-        paybyBank.init();
         applePay.init();
         googlePay.init();
         jQuery('body').on('change', 'input[name="payment_method"]', () => {
@@ -40,7 +37,6 @@ class BuckarooCheckout {
             self.bilink();
             self.klarna();
             self.initBirthdatePickers();
-            paybyBank.onLoad();
         });
         // Initialise on first load as well (payment box may already be present
         // before the first `updated_checkout` fires).

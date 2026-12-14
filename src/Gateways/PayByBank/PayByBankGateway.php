@@ -23,38 +23,9 @@ class PayByBankGateway extends AbstractPaymentGateway
         apply_filters('buckaroo_init_payment_class', $this);
     }
 
-    /**
-     * Validate frontend fields.
-     *
-     * Validate payment fields on the frontend.
-     *
-     * @return bool
-     */
-    public function validate_fields()
-    {
-        $issuer = $this->request->input('buckaroo-paybybank-issuer');
-
-        if ($issuer === null) {
-            wc_add_notice(__('Please select your bank.', 'wc-buckaroo-bpe-gateway'), 'error');
-        } elseif (! in_array($issuer, array_keys(PayByBankProcessor::getIssuerList()))) {
-            wc_add_notice(__('Please select a valid bank.', 'wc-buckaroo-bpe-gateway'), 'error');
-        }
-        parent::validate_fields();
-    }
-
     public function init_form_fields()
     {
         parent::init_form_fields();
-
-        $this->form_fields['displaymode'] = [
-            'title' => __('Bank selection display', 'wc-buckaroo-bpe-gateway'),
-            'type' => 'select',
-            'options' => [
-                'radio' => __('Radio button', 'wc-buckaroo-bpe-gateway'),
-                'dropdown' => __('Dropdown', 'wc-buckaroo-bpe-gateway'),
-            ],
-            'default' => 'radio',
-        ];
 
         unset($this->form_fields['extrachargeamount']); // no fee for this payment method
     }

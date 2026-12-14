@@ -10,7 +10,6 @@ use Buckaroo\Woocommerce\Gateways\Express\ExpressCheckoutRules;
 use Buckaroo\Woocommerce\Gateways\Express\ExpressPlacements;
 use Buckaroo\Woocommerce\Gateways\Idin\IdinController;
 use Buckaroo\Woocommerce\Gateways\Idin\IdinProcessor;
-use Buckaroo\Woocommerce\Gateways\PayByBank\PayByBankProcessor;
 use Buckaroo\Woocommerce\Gateways\BuckarooBlocks;
 use Buckaroo\Woocommerce\Gateways\BuckarooExpressBlocks;
 use Buckaroo\Woocommerce\Gateways\CreditCard\HostedFieldsController;
@@ -151,17 +150,11 @@ class InitGateways
                     'image_path' => $gateway->getIcon(),
                     'buckarooImagesUrl' => plugin_dir_url(BK_PLUGIN_FILE) . 'library/buckaroo_images/',
                     'genders' => Helper::getAllGendersForPaymentMethods(),
-                    'displayMode' => $gateway->get_option('displaymode'),
                     'hasFee' => $this->gatewayHasFee($gateway),
                     'available' => $gateway->isVisibleInCheckout(),
                     'testModeLabel' => $gateway->getTestModeLabel(),
                 ];
 
-                if ($gateway_id === 'buckaroo_paybybank') {
-                    $payment_method['payByBankIssuers'] = PayByBankProcessor::getIssuerList();
-                    $payment_method['payByBankSelectedIssuer'] = PayByBankProcessor::getActiveIssuerCode();
-                    $payment_method['lastPayByBankIssuer'] = PayByBankProcessor::getActiveIssuerCode();
-                }
                 if ($gateway_id === 'buckaroo_afterpaynew') {
                     $payment_method['customer_type'] = $gateway->customer_type;
                 }
