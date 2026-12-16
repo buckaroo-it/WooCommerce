@@ -63,11 +63,10 @@ function BuckarooComponent({ wc, billing, gateway, eventRegistration, emitRespon
         return () => unsubscribe();
     }, [gateway.paymentMethodId, activePaymentMethodState]);
 
-    // do not refresh component for every change for credit card (causing error with third-party)
-    const deps =
-        gateway.paymentMethodId === 'buckaroo_creditcard'
-            ? []
-            : [gateway.paymentMethodId, billing.billingData, methodName];
+    // do not refresh component for every change for the hosted fields forms (causing error with third-party)
+    const deps = ['buckaroo_creditcard', 'buckaroo_bancontactmrcash'].includes(gateway.paymentMethodId)
+        ? []
+        : [gateway.paymentMethodId, billing.billingData, methodName];
 
     useEffect(() => {
         const loadPaymentComponent = async methodId => {

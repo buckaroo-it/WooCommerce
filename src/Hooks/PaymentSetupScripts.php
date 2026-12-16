@@ -3,6 +3,7 @@
 namespace Buckaroo\Woocommerce\Hooks;
 
 use Buckaroo\Woocommerce\Core\Plugin;
+use Buckaroo\Woocommerce\Gateways\Bancontact\BancontactGateway;
 use Buckaroo\Woocommerce\Gateways\CreditCard\CreditCardGateway;
 use Buckaroo\Woocommerce\Gateways\CreditCard\HostedFieldsController;
 use Buckaroo\Woocommerce\Gateways\Express\ExpressPlacements;
@@ -192,13 +193,22 @@ class PaymentSetupScripts
      */
     private function hostedFieldsIds(): array
     {
-        $prefix = 'woocommerce_' . CreditCardGateway::GATEWAY_ID . '_';
-
-        return [
-            'select' => $prefix . 'creditcardmethod',
-            'clientId' => $prefix . 'hosted_fields_client_id',
-            'clientSecret' => $prefix . 'hosted_fields_client_secret',
+        $methodSelects = [
+            CreditCardGateway::GATEWAY_ID => 'creditcardmethod',
+            BancontactGateway::GATEWAY_ID => 'bancontactmethod',
         ];
+
+        $ids = [];
+        foreach ($methodSelects as $gatewayId => $select) {
+            $prefix = 'woocommerce_' . $gatewayId . '_';
+            $ids[] = [
+                'select' => $prefix . $select,
+                'clientId' => $prefix . 'hosted_fields_client_id',
+                'clientSecret' => $prefix . 'hosted_fields_client_secret',
+            ];
+        }
+
+        return $ids;
     }
 
     public function initFrontendScripts()
@@ -292,6 +302,7 @@ class PaymentSetupScripts
                 'idin_nonce' => wp_create_nonce(IdinProcessor::NONCE_ACTION),
                 'creditCardIssuers' => (new CreditCardGateway())->getCardsList(),
                 'hostedFieldsTokenUrl' => $isCheckout ? HostedFieldsController::tokenUrl() : '',
+                'bancontactHostedFieldsTokenUrl' => $isCheckout ? HostedFieldsController::tokenUrl(BancontactGateway::GATEWAY_ID) : '',
                 'locale' => get_locale(),
             ]
         );
