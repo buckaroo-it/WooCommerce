@@ -10,10 +10,19 @@ const SOURCE = fs.readFileSync(SCRIPT, 'utf8');
 
 function element(props = {}) {
     const listeners = {};
+    const classes = new Set(props.classes || []);
+    delete props.classes;
     const node = {
         style: {},
         value: '',
+        textContent: '',
         attributes: {},
+        classList: {
+            add: (...names) => names.forEach(name => classes.add(name)),
+            remove: (...names) => names.forEach(name => classes.delete(name)),
+            contains: name => classes.has(name),
+            toArray: () => [...classes].sort(),
+        },
         children: {},
         parent: null,
         addEventListener(type, handler) {
@@ -36,6 +45,9 @@ function element(props = {}) {
         getAttribute(name) {
             return this.attributes[name];
         },
+        setAttribute(name, value) {
+            this.attributes[name] = value;
+        },
         querySelector(selector) {
             return this.children[selector] || null;
         },
@@ -49,17 +61,26 @@ function element(props = {}) {
  * Run the script against a fake page.
  * byId: elements for getElementById, bySelector: elements for document.querySelector
  */
-function load({ settings, byId = {}, bySelector = {}, readyState = 'complete', href = 'https://shop.test/wp-admin/admin.php?page=wc-settings' } = {}) {
+function load({ settings, globals = {}, byId = {}, bySelector = {}, bySelectorAll = {}, fetch, readyState = 'complete', href = 'https://shop.test/wp-admin/admin.php?page=wc-settings' } = {}) {
     const document = element({
         readyState,
         getElementById: id => byId[id] || null,
         querySelector: selector => bySelector[selector] || null,
+        querySelectorAll: selector => bySelectorAll[selector] || [],
     });
-    const context = vm.createContext({ document, URL, location: { href } });
+    const location = {
+        href,
+        reloads: 0,
+        reload() {
+            this.reloads++;
+        },
+    };
+    const context = vm.createContext({ document, URL, URLSearchParams, fetch, location });
     context.window = context;
     if (settings !== undefined) {
         context.buckarooAdminSettings = settings;
     }
+    Object.assign(context, globals);
     vm.runInContext(SOURCE, context, { filename: SCRIPT });
 
     return { context, document };
@@ -206,4 +227,157 @@ test('setup waits for the page when the script loads early', () => {
 
     document.dispatch('DOMContentLoaded');
     assert.equal(page.idRow.style.display, 'none');
+});
+
+const TOGGLES = '.buckaroo-gateway-list .wc-payment-gateway-method-toggle-enabled';
+const AJAX_URL = 'https://shop.test/wp-admin/admin-ajax.php';
+// What WordPress and WooCommerce print on their admin screens for a shop manager
+const WC_GLOBALS = { ajaxurl: AJAX_URL, woocommerce_admin: { nonces: { gateway_toggle: 'abc123' } } };
+
+/** A Payment Methods card for a method enabled in test mode, or disabled. */
+function gatewayCard(enabled) {
+    const label = element({ textContent: enabled ? 'Test' : 'Inactive' });
+    const pill = element({
+        classes: ['bk-status-pill', enabled ? 'bk-status--test' : 'bk-status--disabled'],
+        attributes: { 'data-enabled-class': 'bk-status--test', 'data-enabled-label': 'Test', 'data-disabled-label': 'Inactive' },
+        children: { '.bk-status-pill-label': label },
+    });
+    const card = element({
+        matches: '.buckaroo-gateway-list__card',
+        attributes: { 'data-gateway_id': 'buckaroo_alipay' },
+        children: { '.bk-status-pill': pill },
+    });
+    const toggle = element({
+        classes: ['woocommerce-input-toggle', enabled ? 'woocommerce-input-toggle--enabled' : 'woocommerce-input-toggle--disabled'],
+        attributes: { 'data-enabled-text': 'Yes', 'data-disabled-text': 'No' },
+        textContent: enabled ? 'Yes' : 'No',
+    });
+    const link = element({
+        parent: card,
+        attributes: {
+            href: 'https://shop.test/wp-admin/admin.php?page=wc-settings&tab=checkout&section=buckaroo_alipay',
+            'data-enabled-label': 'Alipay is enabled',
+            'data-disabled-label': 'Alipay is disabled',
+        },
+        children: { '.woocommerce-input-toggle': toggle },
+    });
+
+    return { card, pill, label, toggle, link };
+}
+
+/** Load the page with one card; reply is what admin-ajax.php answers, or an Error to fail the request. */
+function togglePage(enabled, reply, globals = WC_GLOBALS) {
+    const card = gatewayCard(enabled);
+    const requests = [];
+    const fetch = (url, options) => {
+        requests.push({ url, options });
+        return reply instanceof Error
+            ? Promise.reject(reply)
+            : Promise.resolve({ json: () => Promise.resolve(reply) });
+    };
+    const page = load({ globals, fetch, bySelectorAll: { [TOGGLES]: [card.link] } });
+
+    return { ...card, requests, location: page.context.location };
+}
+
+function click(link) {
+    let prevented = false;
+    link.dispatch('click', { preventDefault: () => (prevented = true) });
+
+    return prevented;
+}
+
+const settled = () => new Promise(resolve => setImmediate(resolve));
+
+test('gateway toggles are left alone without the WooCommerce toggle nonce', () => {
+    const pages = {
+        'no WooCommerce admin script': { ajaxurl: AJAX_URL },
+        'no nonces': { ajaxurl: AJAX_URL, woocommerce_admin: {} },
+        'no shop manager rights': { ajaxurl: AJAX_URL, woocommerce_admin: { nonces: { gateway_toggle: null } } },
+    };
+    for (const [name, globals] of Object.entries(pages)) {
+        const page = togglePage(true, { success: true, data: false }, globals);
+        assert.equal(page.link.listenerCount('click'), 0, name);
+    }
+});
+
+test('switching an enabled method off posts to the WooCommerce toggle action and shows it inactive', async () => {
+    const page = togglePage(true, { success: true, data: false });
+
+    assert.equal(click(page.link), true, 'The settings link is not followed');
+    assert.equal(page.toggle.classList.contains('woocommerce-input-toggle--loading'), true);
+    assert.equal(page.requests.length, 1);
+    assert.equal(page.requests[0].url, AJAX_URL);
+    assert.equal(page.requests[0].options.method, 'POST');
+    assert.deepEqual(Object.fromEntries(page.requests[0].options.body), {
+        action: 'woocommerce_toggle_gateway_enabled',
+        security: 'abc123',
+        gateway_id: 'buckaroo_alipay',
+    });
+
+    await settled();
+
+    assert.deepEqual(page.toggle.classList.toArray(), ['woocommerce-input-toggle', 'woocommerce-input-toggle--disabled']);
+    assert.equal(page.link.getAttribute('aria-label'), 'Alipay is disabled');
+    assert.equal(page.toggle.textContent, 'No');
+    assert.equal(page.link.getAttribute('title'), 'Alipay is disabled');
+    assert.deepEqual(page.pill.classList.toArray(), ['bk-status--disabled', 'bk-status-pill']);
+    assert.equal(page.label.textContent, 'Inactive');
+    assert.equal(page.location.href, 'https://shop.test/wp-admin/admin.php?page=wc-settings', 'The page stays');
+});
+
+test('switching a disabled method on shows it in its mode again', async () => {
+    const page = togglePage(false, { success: true, data: true });
+
+    click(page.link);
+    await settled();
+
+    assert.deepEqual(page.toggle.classList.toArray(), ['woocommerce-input-toggle', 'woocommerce-input-toggle--enabled']);
+    assert.equal(page.link.getAttribute('title'), 'Alipay is enabled');
+    assert.equal(page.link.getAttribute('aria-label'), 'Alipay is enabled');
+    assert.equal(page.toggle.textContent, 'Yes');
+    assert.deepEqual(page.pill.classList.toArray(), ['bk-status--test', 'bk-status-pill']);
+    assert.equal(page.label.textContent, 'Test');
+});
+
+test('a second click while the toggle is saving is ignored', () => {
+    const page = togglePage(true, { success: true, data: false });
+
+    click(page.link);
+    click(page.link);
+
+    assert.equal(page.requests.length, 1);
+});
+
+test('a method that needs setup opens its settings page', async () => {
+    const page = togglePage(false, { success: false, data: 'needs_setup' });
+
+    click(page.link);
+    await settled();
+
+    assert.equal(page.location.href, page.link.getAttribute('href'));
+    assert.equal(page.label.textContent, 'Inactive', 'The state is not changed');
+});
+
+test('a method WooCommerce no longer knows reloads the list instead of opening its settings', async () => {
+    // A separate card switched off here is no longer registered, or the nonce expired (-1)
+    for (const reply of [{ success: false, data: 'invalid_gateway_id' }, -1]) {
+        const page = togglePage(false, reply);
+
+        click(page.link);
+        await settled();
+
+        assert.equal(page.location.reloads, 1, JSON.stringify(reply));
+        assert.equal(page.location.href, 'https://shop.test/wp-admin/admin.php?page=wc-settings', 'The settings page is not opened');
+    }
+});
+
+test('a failed request opens the settings page instead', async () => {
+    const page = togglePage(true, new Error('offline'));
+
+    click(page.link);
+    await settled();
+
+    assert.equal(page.location.href, page.link.getAttribute('href'));
+    assert.equal(page.label.textContent, 'Test', 'The state is not changed');
 });

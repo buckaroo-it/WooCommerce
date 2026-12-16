@@ -233,21 +233,20 @@ class GeneralSettings extends WC_Settings_Page
         $manage_url    = admin_url('admin.php?page=wc-settings&tab=checkout&section=' . strtolower($gateway->id));
         $is_enabled    = wc_string_to_bool($gateway->enabled);
 
-        $status_class = 'bk-status--disabled';
         /* translators: Status of a payment method in the list: disabled. */
-        $status_label = __('Inactive', 'wc-buckaroo-bpe-gateway');
-        if ($is_enabled) {
-            $mode = isset($gateway->mode) ? strtolower((string) $gateway->mode) : 'test';
-            if ($mode === 'live') {
-                $status_class = 'bk-status--live';
-                /* translators: Status of a payment method in the list: enabled in live mode. */
-                $status_label = __('Active', 'wc-buckaroo-bpe-gateway');
-            } else {
-                $status_class = 'bk-status--test';
-                /* translators: Status of a payment method in the list: enabled in test mode. */
-                $status_label = __('Test', 'wc-buckaroo-bpe-gateway');
-            }
+        $disabled_label = __('Inactive', 'wc-buckaroo-bpe-gateway');
+        $mode           = isset($gateway->mode) ? strtolower((string) $gateway->mode) : 'test';
+        if ($mode === 'live') {
+            $enabled_class = 'bk-status--live';
+            /* translators: Status of a payment method in the list: enabled in live mode. */
+            $enabled_label = __('Active', 'wc-buckaroo-bpe-gateway');
+        } else {
+            $enabled_class = 'bk-status--test';
+            /* translators: Status of a payment method in the list: enabled in test mode. */
+            $enabled_label = __('Test', 'wc-buckaroo-bpe-gateway');
         }
+        $status_class = $is_enabled ? $enabled_class : 'bk-status--disabled';
+        $status_label = $is_enabled ? $enabled_label : $disabled_label;
 
         ?>
 <div class="buckaroo-payment-card<?php echo $inList ? ' buckaroo-gateway-list__card' : ''; ?>"<?php echo $inList ? ' data-gateway_id="' . esc_attr($gateway->id) . '"' : ''; ?>>
@@ -263,19 +262,21 @@ class GeneralSettings extends WC_Settings_Page
         <div class="buckaroo-payment-card-subtitle"><?php echo wp_kses_post($subtitle); ?></div>
     </div>
     <div class="buckaroo-payment-card-actions">
-        <span class="bk-status-pill <?php echo esc_attr($status_class); ?>">
-            <span class="bk-status-pill-dot"></span><?php echo esc_html($status_label); ?>
+        <span class="bk-status-pill <?php echo esc_attr($status_class); ?>" data-enabled-class="<?php echo esc_attr($enabled_class); ?>" data-enabled-label="<?php echo esc_attr($enabled_label); ?>" data-disabled-label="<?php echo esc_attr($disabled_label); ?>">
+            <span class="bk-status-pill-dot"></span><span class="bk-status-pill-label"><?php echo esc_html($status_label); ?></span>
         </span>
         <?php
         if ($inList) :
-            $toggle_label = $is_enabled
-                /* Translators: %s Payment gateway name. */
-                ? sprintf(__('The "%s" payment method is currently enabled', 'wc-buckaroo-bpe-gateway'), $method_title)
-                /* Translators: %s Payment gateway name. */
-                : sprintf(__('The "%s" payment method is currently disabled', 'wc-buckaroo-bpe-gateway'), $method_title);
+            /* Translators: %s Payment gateway name. */
+            $toggle_enabled_label = sprintf(__('The "%s" payment method is currently enabled', 'wc-buckaroo-bpe-gateway'), $method_title);
+            /* Translators: %s Payment gateway name. */
+            $toggle_disabled_label = sprintf(__('The "%s" payment method is currently disabled', 'wc-buckaroo-bpe-gateway'), $method_title);
+            $toggle_label          = $is_enabled ? $toggle_enabled_label : $toggle_disabled_label;
+            $toggle_enabled_text   = __('Yes', 'wc-buckaroo-bpe-gateway');
+            $toggle_disabled_text  = __('No', 'wc-buckaroo-bpe-gateway');
             ?>
-        <a class="wc-payment-gateway-method-toggle-enabled" href="<?php echo esc_url($manage_url); ?>" title="<?php echo esc_attr($toggle_label); ?>">
-            <span class="woocommerce-input-toggle <?php echo esc_attr($is_enabled ? 'woocommerce-input-toggle--enabled' : 'woocommerce-input-toggle--disabled'); ?>" aria-label="<?php echo esc_attr($toggle_label); ?>"><?php echo esc_html($is_enabled ? __('Yes', 'wc-buckaroo-bpe-gateway') : __('No', 'wc-buckaroo-bpe-gateway')); ?></span>
+        <a class="wc-payment-gateway-method-toggle-enabled" href="<?php echo esc_url($manage_url); ?>" title="<?php echo esc_attr($toggle_label); ?>" aria-label="<?php echo esc_attr($toggle_label); ?>" data-enabled-label="<?php echo esc_attr($toggle_enabled_label); ?>" data-disabled-label="<?php echo esc_attr($toggle_disabled_label); ?>">
+            <span class="woocommerce-input-toggle <?php echo esc_attr($is_enabled ? 'woocommerce-input-toggle--enabled' : 'woocommerce-input-toggle--disabled'); ?>" data-enabled-text="<?php echo esc_attr($toggle_enabled_text); ?>" data-disabled-text="<?php echo esc_attr($toggle_disabled_text); ?>"><?php echo esc_html($is_enabled ? $toggle_enabled_text : $toggle_disabled_text); ?></span>
         </a>
         <?php endif; ?>
         <a href="<?php echo esc_url($manage_url); ?>" class="buckaroo-payment-card-settings" title="<?php echo esc_attr__('Settings', 'wc-buckaroo-bpe-gateway'); ?>">
