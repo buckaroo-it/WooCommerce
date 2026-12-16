@@ -8,7 +8,6 @@ use Buckaroo\Woocommerce\Gateways\CreditCard\CreditCardGateway;
 use Buckaroo\Woocommerce\Gateways\CreditCard\HostedFieldsController;
 use Buckaroo\Woocommerce\Gateways\Express\ExpressPlacements;
 use Buckaroo\Woocommerce\Gateways\Idin\IdinProcessor;
-use Buckaroo\Woocommerce\Gateways\PayByBank\PayByBankProcessor;
 use Buckaroo\Woocommerce\Gateways\PaypalExpress\PaypalExpressController;
 use BuckarooDeps\Buckaroo\Resources\Constants\Endpoints;
 
@@ -301,7 +300,6 @@ class PaymentSetupScripts
                     'bank_required' => esc_html__('Please select your bank.', 'wc-buckaroo-bpe-gateway'),
                 ],
                 'idin_nonce' => wp_create_nonce(IdinProcessor::NONCE_ACTION),
-                'payByBankLogos' => PayByBankProcessor::getIssuerLogoUrls(),
                 'creditCardIssuers' => (new CreditCardGateway())->getCardsList(),
                 'hostedFieldsTokenUrl' => $isCheckout ? HostedFieldsController::tokenUrl() : '',
                 'bancontactHostedFieldsTokenUrl' => $isCheckout ? HostedFieldsController::tokenUrl(BancontactGateway::GATEWAY_ID) : '',
