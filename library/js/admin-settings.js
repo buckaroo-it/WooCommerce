@@ -8,14 +8,18 @@
 (function () {
     'use strict';
 
-    /** Only reveal the hosted-fields credentials when that method is selected. */
+    /** Only reveal the hosted-fields credentials when that method is selected, per gateway. */
     function initHostedFieldsRows() {
-        var fields = (window.buckarooAdminSettings || {}).hostedFields;
-        if (!fields) {
+        var configs = (window.buckarooAdminSettings || {}).hostedFields;
+        if (!configs) {
             return;
         }
 
-        var select = document.getElementById(fields.select);
+        [].concat(configs).forEach(initHostedFieldsToggle);
+    }
+
+    function initHostedFieldsToggle(fields) {
+        var select = fields && document.getElementById(fields.select);
         if (!select) {
             return;
         }

@@ -2,14 +2,15 @@
 
 namespace Buckaroo\Woocommerce\Gateways\CreditCard;
 
-use Buckaroo\Woocommerce\Core\Plugin;
 use Buckaroo\Woocommerce\Gateways\AbstractPaymentGateway;
 use Buckaroo\Woocommerce\Order\OrderMeta;
 use Buckaroo\Woocommerce\Services\Helper;
 use WC_Order;
 
-class CreditCardGateway extends AbstractPaymentGateway
+class CreditCardGateway extends AbstractPaymentGateway implements HostedFieldsGateway
 {
+    use HostedFieldsSettings;
+
     public const GATEWAY_ID = 'buckaroo_creditcard';
 
     public const PAYMENT_CLASS = CreditCardProcessor::class;
@@ -146,16 +147,6 @@ class CreditCardGateway extends AbstractPaymentGateway
     }
 
     /**
-     * The hosted fields session from the checkout, if any.
-     */
-    public function getSubmittedSessionId(): ?string
-    {
-        $sessionId = $this->request->input($this->id . '-encrypted-data');
-
-        return is_string($sessionId) && trim($sessionId) !== '' ? $sessionId : null;
-    }
-
-    /**
      * Whether card details are entered inline (hosted fields) for this gateway,
      * following the configured card method.
      */
@@ -184,15 +175,6 @@ class CreditCardGateway extends AbstractPaymentGateway
     public function setCreditcardIcon()
     {
         $this->setIcon('svg/creditcards.svg');
-    }
-
-    /**
-     * Returns true if secure (https), false if not (http)
-     */
-    public function isSecure()
-    {
-        return (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || ! empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443;
     }
 
     /**
@@ -375,20 +357,10 @@ class CreditCardGateway extends AbstractPaymentGateway
     {
         parent::init_form_fields();
 
-        $this->form_fields['creditcardmethod'] = [
-            'title' => __('Credit and debit card method', 'wc-buckaroo-bpe-gateway'),
-            'type' => 'select',
-            'description' => __('Redirect customers to Buckaroo, or let them enter their card details directly in the checkout. Entering card details in the checkout requires SSL.', 'wc-buckaroo-bpe-gateway'),
-            'options' => [
-                /* translators: Card method option: customers are redirected to Buckaroo to enter their card details. */
-                'redirect' => __('Redirect', 'wc-buckaroo-bpe-gateway'),
-                /* translators: Card method option: customers enter their card details in the checkout. Hosted Fields is a Buckaroo product name. */
-                'encrypt' => __('Inline (Hosted Fields)', 'wc-buckaroo-bpe-gateway'),
-            ],
-            'default' => 'redirect',
-            'desc_tip' => __('Check with Buckaroo whether Hosted Fields is enabled for your account, otherwise transactions will fail. If in doubt, contact Buckaroo support.', 'wc-buckaroo-bpe-gateway'),
-
-        ];
+        $this->form_fields['creditcardmethod'] = $this->hostedFieldsMethodField(
+            __('Credit and debit card method', 'wc-buckaroo-bpe-gateway'),
+            __('Redirect customers to Buckaroo, or let them enter their card details directly in the checkout. Entering card details in the checkout requires SSL.', 'wc-buckaroo-bpe-gateway')
+        );
         $this->form_fields['creditcardpayauthorize'] = [
             'title' => __('Credit and debit card flow', 'wc-buckaroo-bpe-gateway'),
             'type' => 'select',
@@ -399,32 +371,7 @@ class CreditCardGateway extends AbstractPaymentGateway
             ],
             'default' => 'pay',
         ];
-        $this->form_fields['hosted_fields_client_id'] = [
-            'title' => __('Buckaroo Hosted Fields Client ID', 'wc-buckaroo-bpe-gateway'),
-            'type' => 'password',
-            'description' => wp_kses(
-                sprintf(
-                    /* translators: 1: opening link to Token registration, 2: closing link. */
-                    __('Enter your Hosted Fields Client ID. Create or look up your credentials in Buckaroo Plaza under Configuration → %1$sToken registration%2$s.', 'wc-buckaroo-bpe-gateway'),
-                    sprintf('<a href="%s" target="_blank" rel="noopener noreferrer">', esc_url('https://plaza.buckaroo.nl/Configuration/TokenApi/Applications')),
-                    '</a>'
-                ),
-                ['a' => ['href' => [], 'target' => [], 'rel' => []]]
-            ),
-        ];
-        $this->form_fields['hosted_fields_client_secret'] = [
-            'title' => __('Buckaroo Hosted Fields Client Secret', 'wc-buckaroo-bpe-gateway'),
-            'type' => 'password',
-            'description' => wp_kses(
-                sprintf(
-                    /* translators: 1: opening link to Token registration, 2: closing link. */
-                    __('Enter your Hosted Fields Client Secret. Create or look up your credentials in Buckaroo Plaza under Configuration → %1$sToken registration%2$s.', 'wc-buckaroo-bpe-gateway'),
-                    sprintf('<a href="%s" target="_blank" rel="noopener noreferrer">', esc_url('https://plaza.buckaroo.nl/Configuration/TokenApi/Applications')),
-                    '</a>'
-                ),
-                ['a' => ['href' => [], 'target' => [], 'rel' => []]]
-            ),
-        ];
+        $this->form_fields += $this->hostedFieldsCredentialFields();
         $this->form_fields['AllowedProvider'] = [
             'title' => __('Allowed card providers', 'wc-buckaroo-bpe-gateway'),
             'type' => 'multiselect',
@@ -445,13 +392,7 @@ class CreditCardGateway extends AbstractPaymentGateway
     public function enqueue_scripts()
     {
         if (class_exists('WC_Order') && is_checkout()) {
-            wp_enqueue_script(
-                'buckaroo_hosted_fields',
-                'https://hostedfields-externalapi.prod-pci.buckaroo.io/v1/sdk',
-                [],
-                Plugin::VERSION,
-                true
-            );
+            $this->enqueueHostedFieldsSdk();
         }
     }
 

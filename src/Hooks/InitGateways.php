@@ -13,6 +13,7 @@ use Buckaroo\Woocommerce\Gateways\Idin\IdinProcessor;
 use Buckaroo\Woocommerce\Gateways\PayByBank\PayByBankProcessor;
 use Buckaroo\Woocommerce\Gateways\BuckarooBlocks;
 use Buckaroo\Woocommerce\Gateways\BuckarooExpressBlocks;
+use Buckaroo\Woocommerce\Gateways\Bancontact\BancontactGateway;
 use Buckaroo\Woocommerce\Gateways\CreditCard\HostedFieldsController;
 use Buckaroo\Woocommerce\Gateways\PaypalExpress\PaypalExpressController;
 use Buckaroo\Woocommerce\PaymentProcessors\PushProcessor;
@@ -174,6 +175,10 @@ class InitGateways
                     $payment_method['creditCardMethod'] = $gateway->get_option('creditcardmethod');
                     $payment_method['creditCardIsSecure'] = $this->getCredtCardIsSecure();
                     $payment_method['hostedFieldsTokenUrl'] = HostedFieldsController::tokenUrl();
+                }
+                if ($gateway_id === BancontactGateway::GATEWAY_ID) {
+                    $payment_method['usesHostedFields'] = $gateway->usesHostedFields();
+                    $payment_method['hostedFieldsTokenUrl'] = $gateway->usesHostedFields() ? HostedFieldsController::tokenUrl($gateway_id) : '';
                 }
 
                 if ($gateway_id === 'buckaroo_applepay') {

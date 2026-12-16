@@ -131,6 +131,40 @@ test('hosted fields toggle skips fields that are missing or outside a row', () =
     assert.deepEqual(loose.style, {});
 });
 
+test('hosted fields credentials toggle per gateway when several are configured', () => {
+    const card = hostedFieldsPage('encrypt');
+    const bancontact = element({ value: 'redirect' });
+    const bcIdRow = element({ matches: 'tr' });
+    const bcSecretRow = element({ matches: 'tr' });
+    const byId = {
+        ...card.byId,
+        'bc-method': bancontact,
+        'bc-client-id': element({ parent: bcIdRow }),
+        'bc-client-secret': element({ parent: bcSecretRow }),
+    };
+    const BANCONTACT = { select: 'bc-method', clientId: 'bc-client-id', clientSecret: 'bc-client-secret' };
+
+    load({ settings: { hostedFields: [HOSTED, BANCONTACT] }, byId });
+
+    assert.equal(card.idRow.style.display, '');
+    assert.equal(bcIdRow.style.display, 'none');
+    assert.equal(bcSecretRow.style.display, 'none');
+
+    bancontact.value = 'encrypt';
+    bancontact.dispatch('change');
+    assert.equal(bcIdRow.style.display, '');
+    assert.equal(bcSecretRow.style.display, '');
+    assert.equal(card.idRow.style.display, '');
+});
+
+test('hosted fields settings skip a gateway whose select is not on the page', () => {
+    const page = hostedFieldsPage('redirect');
+    const missing = { select: 'missing', clientId: 'x', clientSecret: 'y' };
+
+    assert.doesNotThrow(() => load({ settings: { hostedFields: [missing, HOSTED] }, byId: page.byId }));
+    assert.equal(page.idRow.style.display, 'none');
+});
+
 function sectionMenu({ scrollWidth, clientWidth }) {
     const menu = element({ matches: 'ul.subsubsub', scrollWidth, clientWidth, offsetLeft: 10, scrollLeft: 0 });
     const item = element({ parent: menu, offsetLeft: 400, offsetWidth: 120 });
