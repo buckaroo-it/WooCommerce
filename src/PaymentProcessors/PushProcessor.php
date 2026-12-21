@@ -257,14 +257,27 @@ class PushProcessor
     }
 
     /**
+     * Whether Buckaroo reports a paid reply the same way.
+     */
+    protected function isConfirmedByBuckaroo(BuckarooClient $buckarooClient, ResponseParser $responseParser): bool
+    {
+        return PushStatusConfirmation::confirms($buckarooClient, $responseParser);
+    }
+
+    /**
      * Why a validly signed reply must not be applied to this order, or null.
-     * A reply in another currency than the order is never applied, and a
+     * A reply in another currency than the order is never applied, a paid
+     * reply must name its currency, and a
      * test-mode reply is applied only to an order placed in test mode or
      * paid through a gateway in test mode: test and live share one secret.
      */
     public static function replyMismatch(WC_Order $order, ResponseParser $responseParser): ?string
     {
         $currency = strtoupper(trim((string) $responseParser->getCurrency()));
+        if ($currency === '' && $responseParser->isSuccess() && (float) $responseParser->getAmount() > 0) {
+            return 'currency';
+        }
+
         if ($currency !== '' && $currency !== strtoupper((string) $order->get_currency())) {
             return 'currency';
         }
@@ -468,6 +481,13 @@ class PushProcessor
                 );
 
                 return;
+            }
+
+            if (! $this->isConfirmedByBuckaroo($buckarooClient, $responseParser)) {
+                Logger::log('Push message. Reply ' . $responseParser->getTransactionKey() . ' was not confirmed by Buckaroo.');
+                throw new RuntimeException(
+                    esc_html__('Buckaroo push could not be confirmed.', 'wc-buckaroo-bpe-gateway')
+                );
             }
 
             if ($responseParser->getPaymentMethod() == 'paypal') {

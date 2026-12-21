@@ -164,6 +164,45 @@ class Test_KlarnaReservationReturnPush extends TestCase
         $this->assertSame('25.00', wc_get_order($order->get_id())->get_meta(KlarnaProcessor::RESERVED_AMOUNT_META_KEY));
     }
 
+    public function test_a_reservation_push_below_the_order_total_leaves_the_order_unpaid(): void
+    {
+        $order = $this->createKlarnaOrder();
+
+        $this->push($order, [
+            'brq_action' => 'Reserve',
+            'brq_statuscode' => '190',
+            'brq_amount' => '10.00',
+            'brq_currency' => 'EUR',
+            'brq_transactions' => 'RESERVE-PUSH',
+            'brq_transaction_method' => 'klarna',
+            'brq_datarequest' => 'DATA-REQUEST-KEY',
+            'brq_ordernumber' => (string) $order->get_id(),
+        ]);
+
+        $order = wc_get_order($order->get_id());
+        $this->assertSame('pending', $order->get_status());
+        $this->assertSame('', $order->get_meta('buckaroo_is_reserved'));
+    }
+
+    public function test_a_reservation_number_push_below_the_order_total_leaves_the_order_unpaid(): void
+    {
+        $order = $this->createKlarnaOrder();
+        $push = new FormDataParser([
+            'brq_statuscode' => '190',
+            'brq_amount' => '10.00',
+            'brq_currency' => 'EUR',
+            'brq_transactions' => 'RESERVE-PUSH',
+            'brq_transaction_method' => 'klarnakp',
+            'brq_service_klarnakp_reservationnumber' => 'RES-1',
+            'brq_ordernumber' => (string) $order->get_id(),
+        ]);
+
+        $context = KlarnaPushProcessor::handleReservation(null, $order, $push);
+
+        $this->assertSame(false, $context['completed_order']);
+        $this->assertSame('pending', wc_get_order($order->get_id())->get_status());
+    }
+
     public function test_a_capture_push_without_pay_action_is_not_handled_as_the_reservation(): void
     {
         $order = $this->createKlarnaOrder();

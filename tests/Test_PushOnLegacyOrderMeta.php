@@ -6,6 +6,8 @@ use Buckaroo\Woocommerce\Gateways\Ideal\IdealGateway;
 use Buckaroo\Woocommerce\Install\Migration\Versions\MigrateOrderMetaToHpos;
 use Buckaroo\Woocommerce\Order\OrderMeta;
 use Buckaroo\Woocommerce\PaymentProcessors\PushProcessor;
+use Buckaroo\Woocommerce\ResponseParser\ResponseParser;
+use Buckaroo\Woocommerce\Services\BuckarooClient;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,12 +104,64 @@ class Test_PushOnLegacyOrderMeta extends TestCase
             'brq_transactions' => 'PAYMENTKEY1',
         ]);
 
-        (new PushProcessor())->handle();
+        $this->processor(true)->handle();
 
         $stored = wc_get_order($order->get_id());
         $this->assertSame('1', (string) OrderMeta::get($stored, '_buckaroo_order_in_test_mode'));
         $this->assertTrue($stored->is_paid(), 'Order should be paid, got status ' . $stored->get_status());
         $this->assertSame(['PAYMENTKEY1' => 50.00], OrderMeta::get($stored, 'buckaroo_settlement'));
+    }
+
+    public function test_a_paid_push_buckaroo_does_not_confirm_leaves_the_order_unpaid(): void
+    {
+        $gateway = new IdealGateway();
+        $gateway->settings['mode'] = 'test';
+        WC()->payment_gateways()->payment_gateways = ['buckaroo_ideal' => $gateway];
+
+        $order = $this->createOrder();
+        $order->set_currency('EUR');
+        $order->set_total(50.00);
+        $order->set_payment_method('buckaroo_ideal');
+        $order->save();
+
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_POST = $this->sign([
+            'brq_statuscode' => '190',
+            'brq_amount' => '50.00',
+            'brq_currency' => 'EUR',
+            'brq_test' => 'true',
+            'brq_ordernumber' => (string) $order->get_id(),
+            'brq_transaction_method' => 'ideal',
+            'brq_transactions' => 'PAYMENTKEY1',
+        ]);
+
+        try {
+            $this->processor(false)->handle();
+            $this->fail('The push must be refused');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Buckaroo push could not be confirmed.', $exception->getMessage());
+        }
+
+        $this->assertFalse(wc_get_order($order->get_id())->is_paid());
+    }
+
+    /** A push processor whose status lookup at Buckaroo returns the given answer. */
+    private function processor(bool $confirmed): PushProcessor
+    {
+        return new class ($confirmed) extends PushProcessor {
+            /** @var bool */
+            private $confirmed;
+
+            public function __construct(bool $confirmed)
+            {
+                $this->confirmed = $confirmed;
+            }
+
+            protected function isConfirmedByBuckaroo(BuckarooClient $buckarooClient, ResponseParser $responseParser): bool
+            {
+                return $this->confirmed;
+            }
+        };
     }
 
     /** Signs a form-post reply the way Buckaroo does. */
