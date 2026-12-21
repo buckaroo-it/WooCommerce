@@ -17,7 +17,6 @@ use Buckaroo\Woocommerce\Services\Logger;
 use Buckaroo\Woocommerce\Services\LoggerStorage;
 use Buckaroo\Woocommerce\Services\NamedLock;
 use BuckarooDeps\Buckaroo\Resources\Constants\ResponseStatus;
-use RuntimeException;
 use WC_Data_Exception;
 use WC_Order;
 
@@ -43,8 +42,8 @@ class PushProcessor
     protected function onSuccess($order_id, $order, ResponseParser $responseParser)
     {
         if (! NamedLock::acquire(self::SETTLEMENT_LOCK_PURPOSE, $order, self::SETTLEMENT_LOCK_KEY, self::SETTLEMENT_LOCK_WAIT_SECONDS)) {
-            throw new RuntimeException(
-                __('Buckaroo push could not be processed because the order is locked.', 'wc-buckaroo-bpe-gateway')
+            throw PushNotProcessedException::tryLater(
+                esc_html__('Buckaroo push could not be processed because the order is locked.', 'wc-buckaroo-bpe-gateway')
             );
         }
 
@@ -218,8 +217,8 @@ class PushProcessor
     protected function onFailure(WC_Order $order, ResponseParser $responseParser): void
     {
         if (! NamedLock::acquire(self::SETTLEMENT_LOCK_PURPOSE, $order, self::SETTLEMENT_LOCK_KEY, self::SETTLEMENT_LOCK_WAIT_SECONDS)) {
-            throw new RuntimeException(
-                __('Buckaroo push could not be processed because the order is locked.', 'wc-buckaroo-bpe-gateway')
+            throw PushNotProcessedException::tryLater(
+                esc_html__('Buckaroo push could not be processed because the order is locked.', 'wc-buckaroo-bpe-gateway')
             );
         }
 
@@ -253,11 +252,11 @@ class PushProcessor
     }
 
     /**
-     * Whether Buckaroo reports a paid reply the same way.
+     * Whether Buckaroo reports a paid reply the same way, as a PushStatusConfirmation result.
      */
-    protected function isConfirmedByBuckaroo(BuckarooClient $buckarooClient, ResponseParser $responseParser): bool
+    protected function confirmationByBuckaroo(BuckarooClient $buckarooClient, ResponseParser $responseParser): string
     {
-        return PushStatusConfirmation::confirms($buckarooClient, $responseParser);
+        return PushStatusConfirmation::check($buckarooClient, $responseParser);
     }
 
     /**
@@ -470,11 +469,14 @@ class PushProcessor
                 return;
             }
 
-            if (! $this->isConfirmedByBuckaroo($buckarooClient, $responseParser)) {
-                Logger::log('Push message. Reply ' . $responseParser->getTransactionKey() . ' was not confirmed by Buckaroo.');
-                throw new RuntimeException(
-                    esc_html__('Buckaroo push could not be confirmed.', 'wc-buckaroo-bpe-gateway')
-                );
+            $confirmation = $this->confirmationByBuckaroo($buckarooClient, $responseParser);
+            if ($confirmation !== PushStatusConfirmation::CONFIRMED) {
+                Logger::log('Push message. Reply ' . $responseParser->getTransactionKey() . ' was not confirmed by Buckaroo: ' . $confirmation . '.');
+                if ($confirmation === PushStatusConfirmation::LOOKUP_FAILED) {
+                    throw PushNotProcessedException::tryLater(esc_html__('Buckaroo push could not be confirmed.', 'wc-buckaroo-bpe-gateway'));
+                }
+
+                throw PushNotProcessedException::notConfirmed(esc_html__('Buckaroo push could not be confirmed.', 'wc-buckaroo-bpe-gateway'));
             }
 
             if ($responseParser->getPaymentMethod() == 'paypal') {
