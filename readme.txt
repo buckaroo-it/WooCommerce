@@ -3,7 +3,7 @@ Contributors: buckaroosupport
 Tags: payment gateway, payments, ideal, klarna, checkout
 Requires at least: 5.3.18
 Tested up to: 7.1
-Stable tag: 4.11.1
+Stable tag: 4.11.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,9 @@ Technical questions about the plugin: [support@buckaroo.nl](mailto:support@bucka
 
 == Upgrade Notice ==
 
+= 4.11.2 =
+Updates the Buckaroo PHP SDK to 1.27.1 and improves push validation handling.
+
 = 4.11.1 =
 Fixes PayPal not being shown in the checkout when the PayPal Merchant ID was empty. The Merchant ID is now only required for PayPal Express in live mode. Cards shown separately in the checkout now start in the same transaction mode as Credit and debit card instead of Test mode.
 
@@ -164,6 +167,12 @@ Adds support for High-Performance Order Storage. Existing orders are updated aut
 == Changelog ==
 
 For release notes of earlier versions, see the [releases on GitHub](https://github.com/buckaroo-it/WooCommerce/releases).
+
+= 4.11.2 =
+
+Improvements
+
+BTI-2394 Updates the Buckaroo PHP SDK to 1.27.1 and improves push validation handling
 
 = 4.11.1 =
 
