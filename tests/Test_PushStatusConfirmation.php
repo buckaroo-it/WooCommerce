@@ -55,6 +55,21 @@ class Test_PushStatusConfirmation extends TestCase
         $this->assertFalse(PushStatusConfirmation::confirms($client, $this->push()));
     }
 
+    public function test_the_check_tells_a_failed_lookup_from_a_different_answer(): void
+    {
+        $failing = $this->createMock(BuckarooClient::class);
+        $failing->method('transactionStatus')->willThrowException(new RuntimeException('timeout'));
+        $this->assertSame(PushStatusConfirmation::LOOKUP_FAILED, PushStatusConfirmation::check($failing, $this->push()));
+
+        $other = $this->createMock(BuckarooClient::class);
+        $other->method('transactionStatus')->willReturn($this->status(['Status' => ['Code' => ['Code' => 890]]]));
+        $this->assertSame(PushStatusConfirmation::NOT_CONFIRMED, PushStatusConfirmation::check($other, $this->push()));
+
+        $same = $this->createMock(BuckarooClient::class);
+        $same->method('transactionStatus')->willReturn($this->status());
+        $this->assertSame(PushStatusConfirmation::CONFIRMED, PushStatusConfirmation::check($same, $this->push()));
+    }
+
     public function test_an_incomplete_lookup_answer_is_refused(): void
     {
         $client = $this->createMock(BuckarooClient::class);

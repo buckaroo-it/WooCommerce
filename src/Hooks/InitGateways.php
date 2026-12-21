@@ -15,9 +15,11 @@ use Buckaroo\Woocommerce\Gateways\BuckarooExpressBlocks;
 use Buckaroo\Woocommerce\Gateways\Bancontact\BancontactGateway;
 use Buckaroo\Woocommerce\Gateways\CreditCard\HostedFieldsController;
 use Buckaroo\Woocommerce\Gateways\PaypalExpress\PaypalExpressController;
+use Buckaroo\Woocommerce\PaymentProcessors\PushNotProcessedException;
 use Buckaroo\Woocommerce\PaymentProcessors\PushProcessor;
 use Buckaroo\Woocommerce\Services\CheckoutError;
 use Buckaroo\Woocommerce\Services\Helper;
+use Buckaroo\Woocommerce\Services\Logger;
 
 class InitGateways
 {
@@ -70,8 +72,29 @@ class InitGateways
 
     public function pushClassInit()
     {
-        (new PushProcessor())->handle();
+        $this->handlePush(new PushProcessor());
         exit;
+    }
+
+    /**
+     * Handle a push. A push that is not processed now gets a plain error status, so Buckaroo
+     * sends it again later.
+     *
+     * @return int|null The HTTP status sent for a push that was not processed, otherwise null.
+     */
+    public function handlePush(PushProcessor $processor): ?int
+    {
+        try {
+            $processor->handle();
+        } catch (PushNotProcessedException $exception) {
+            Logger::log('Push not processed (HTTP ' . $exception->getHttpStatus() . '): ' . $exception->getMessage());
+            status_header($exception->getHttpStatus());
+            echo esc_html($exception->getMessage());
+
+            return $exception->getHttpStatus();
+        }
+
+        return null;
     }
 
     public function idinProduct(): void

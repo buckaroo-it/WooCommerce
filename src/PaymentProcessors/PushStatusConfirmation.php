@@ -16,6 +16,12 @@ class PushStatusConfirmation
 {
     private const STATUS_SUCCESS = 190;
 
+    public const CONFIRMED = 'confirmed';
+
+    public const NOT_CONFIRMED = 'not_confirmed';
+
+    public const LOOKUP_FAILED = 'lookup_failed';
+
     /**
      * Whether the push may be processed.
      *
@@ -25,17 +31,25 @@ class PushStatusConfirmation
      */
     public static function confirms(BuckarooClient $client, ResponseParser $responseParser): bool
     {
+        return self::check($client, $responseParser) === self::CONFIRMED;
+    }
+
+    /**
+     * The result of the check: confirmed, not confirmed, or the lookup at Buckaroo failed.
+     */
+    public static function check(BuckarooClient $client, ResponseParser $responseParser): string
+    {
         if (! $responseParser instanceof FormDataParser) {
-            return true;
+            return self::CONFIRMED;
         }
 
         $statusCode = $responseParser->get('brq_statuscode', null, false);
         if ($statusCode === null) {
-            return true;
+            return self::CONFIRMED;
         }
 
         if (! is_string($statusCode) || ! ctype_digit($statusCode)) {
-            return false;
+            return self::NOT_CONFIRMED;
         }
 
         if (
@@ -45,25 +59,32 @@ class PushStatusConfirmation
             $responseParser->getDataRequest() !== null ||
             $responseParser->getRefundParentKey() !== null
         ) {
-            return true;
+            return self::CONFIRMED;
         }
 
         $transactionKey = (string) $responseParser->getTransactionKey();
         if ($transactionKey === '') {
-            return false;
+            return self::NOT_CONFIRMED;
         }
 
         try {
             $status = $client->transactionStatus($transactionKey);
+        } catch (Throwable $exception) {
+            Logger::log(__METHOD__ . ' status lookup failed: ' . $exception->getMessage());
 
-            return $status->getStatusCode() === self::STATUS_SUCCESS &&
+            return self::LOOKUP_FAILED;
+        }
+
+        try {
+            $matches = $status->getStatusCode() === self::STATUS_SUCCESS &&
                 strcasecmp($status->getInvoice(), (string) $responseParser->getInvoice()) === 0 &&
                 strcasecmp($status->getCurrency(), (string) $responseParser->getCurrency()) === 0 &&
                 Helper::roundAmount($status->getAmount()) === Helper::roundAmount($responseParser->getAmount());
         } catch (Throwable $exception) {
-            Logger::log(__METHOD__ . ' status lookup failed: ' . $exception->getMessage());
-
-            return false;
+            Logger::log(__METHOD__ . ' incomplete status answer: ' . $exception->getMessage());
+            $matches = false;
         }
+
+        return $matches ? self::CONFIRMED : self::NOT_CONFIRMED;
     }
 }
