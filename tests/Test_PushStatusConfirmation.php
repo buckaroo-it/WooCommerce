@@ -17,6 +17,8 @@ class Test_PushStatusConfirmation extends TestCase
 {
     private const KEY = 'E213D80EA4D342EF9F8D9D11023614A0';
 
+    private const INVITATION_KEY = 'A1B2C3D4E5F60718293A4B5C6D7E8F90';
+
     public function test_a_payment_buckaroo_reports_as_paid_is_confirmed(): void
     {
         $client = $this->createMock(BuckarooClient::class);
@@ -84,6 +86,31 @@ class Test_PushStatusConfirmation extends TestCase
         $client->expects($this->never())->method('transactionStatus');
 
         $this->assertFalse(PushStatusConfirmation::confirms($client, $this->push(['brq_transactions' => ''])));
+    }
+
+    public function test_a_push_that_names_several_transactions_is_confirmed_by_the_payment(): void
+    {
+        $client = $this->createMock(BuckarooClient::class);
+        $client->expects($this->once())
+            ->method('transactionStatus')
+            ->with(self::KEY)
+            ->willReturn($this->status());
+
+        $push = $this->push(['brq_transactions' => self::INVITATION_KEY . ',' . self::KEY]);
+
+        $this->assertSame(PushStatusConfirmation::CONFIRMED, PushStatusConfirmation::check($client, $push));
+    }
+
+    public function test_a_push_that_names_several_transactions_is_refused_when_none_is_paid(): void
+    {
+        $client = $this->createMock(BuckarooClient::class);
+        $client->expects($this->exactly(2))
+            ->method('transactionStatus')
+            ->willReturn($this->status(['Status' => ['Code' => ['Code' => 890]]]));
+
+        $push = $this->push(['brq_transactions' => self::INVITATION_KEY . ',' . self::KEY]);
+
+        $this->assertSame(PushStatusConfirmation::NOT_CONFIRMED, PushStatusConfirmation::check($client, $push));
     }
 
     public function test_a_status_code_that_is_not_a_number_is_refused(): void

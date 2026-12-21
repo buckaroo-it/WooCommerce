@@ -62,11 +62,35 @@ class PushStatusConfirmation
             return self::CONFIRMED;
         }
 
-        $transactionKey = (string) $responseParser->getTransactionKey();
-        if ($transactionKey === '') {
+        // A push can name several transactions (e.g. a PayPerEmail payment); the last one is the payment.
+        $transactionKeys = array_reverse(array_values(array_filter(
+            array_map('trim', explode(',', (string) $responseParser->getTransactionKey())),
+            static function (string $key): bool {
+                return $key !== '';
+            }
+        )));
+        if ($transactionKeys === []) {
             return self::NOT_CONFIRMED;
         }
 
+        $lookupFailed = false;
+        foreach ($transactionKeys as $transactionKey) {
+            $result = self::checkTransaction($client, $responseParser, $transactionKey);
+            if ($result === self::CONFIRMED) {
+                return self::CONFIRMED;
+            }
+
+            $lookupFailed = $lookupFailed || $result === self::LOOKUP_FAILED;
+        }
+
+        return $lookupFailed ? self::LOOKUP_FAILED : self::NOT_CONFIRMED;
+    }
+
+    /**
+     * Whether Buckaroo reports this one transaction as paid, for the invoice, amount and currency of the push.
+     */
+    private static function checkTransaction(BuckarooClient $client, ResponseParser $responseParser, string $transactionKey): string
+    {
         try {
             $status = $client->transactionStatus($transactionKey);
         } catch (Throwable $exception) {
