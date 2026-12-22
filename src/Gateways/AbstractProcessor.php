@@ -48,6 +48,20 @@ abstract class AbstractProcessor extends WC_Payment_Gateway
         return $client;
     }
 
+    /**
+     * IP address of the shopper in the format of the SDK. The SDK reads the
+     * `address` key; without it, it determines an address itself. A request
+     * without a shopper address (e.g. from cron) sends the local address.
+     *
+     * @return array{address: string}
+     */
+    protected function getRequestClientIp(): array
+    {
+        $address = $this->getIp();
+
+        return ['address' => $address !== '' ? $address : '127.0.0.1'];
+    }
+
     private function getServerIp(string $key): string
     {
         if (! isset($_SERVER[$key]) || ! is_string($_SERVER[$key])) {

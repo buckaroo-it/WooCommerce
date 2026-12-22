@@ -3,9 +3,16 @@
 declare(strict_types=1);
 
 use Buckaroo\Woocommerce\Gateways\AbstractProcessor;
+use Buckaroo\Woocommerce\Gateways\AbstractRefundProcessor;
+use Buckaroo\Woocommerce\Gateways\Ideal\IdealGateway;
+use Buckaroo\Woocommerce\Gateways\Idin\IdinGateway;
+use Buckaroo\Woocommerce\Order\OrderDetails;
 use Buckaroo\Woocommerce\ResponseParser\ResponseRegistry;
 use Buckaroo\Woocommerce\Services\LoggerStorage;
 use Buckaroo\Woocommerce\Services\Request;
+use BuckarooDeps\Buckaroo\Models\Payload\DataRequestPayload;
+use BuckarooDeps\Buckaroo\Models\Payload\PayPayload;
+use BuckarooDeps\Buckaroo\Models\Payload\RefundPayload;
 
 class Test_RequestInputHandling extends WP_UnitTestCase
 {
@@ -143,6 +150,49 @@ class Test_RequestInputHandling extends WP_UnitTestCase
         $this->assertSame('', $this->clientIp());
     }
 
+    /** @dataProvider requestTypes */
+    public function test_requests_send_the_client_ip_of_the_plugin(string $type): void
+    {
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7';
+        $_SERVER['REMOTE_ADDR'] = '198.51.100.4';
+
+        $this->assertSame(['Type' => 0, 'Address' => '198.51.100.4'], $this->sentClientIp($type));
+    }
+
+    /** @dataProvider requestTypes */
+    public function test_requests_send_the_forwarded_address_behind_a_configured_proxy(string $type): void
+    {
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '192.0.2.1, 203.0.113.7';
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+
+        $this->withTrustedProxies(['10.0.0.1'], function () use ($type) {
+            $this->assertSame(['Type' => 0, 'Address' => '203.0.113.7'], $this->sentClientIp($type));
+        });
+    }
+
+    /** @dataProvider requestTypes */
+    public function test_requests_send_an_ipv6_client_ip(string $type): void
+    {
+        $_SERVER['REMOTE_ADDR'] = '2001:db8::4';
+
+        $this->assertSame(['Type' => 1, 'Address' => '2001:db8::4'], $this->sentClientIp($type));
+    }
+
+    /** @dataProvider requestTypes */
+    public function test_requests_without_a_remote_address_send_the_local_address(string $type): void
+    {
+        $this->assertSame(['Type' => 0, 'Address' => '127.0.0.1'], $this->sentClientIp($type));
+    }
+
+    public function requestTypes(): array
+    {
+        return [
+            'payment' => ['payment'],
+            'refund' => ['refund'],
+            'iDIN' => ['idin'],
+        ];
+    }
+
     public function test_buckaroo_reply_values_are_kept_as_sent(): void
     {
         $_SERVER['REQUEST_METHOD'] = 'POST';
@@ -248,6 +298,32 @@ class Test_RequestInputHandling extends WP_UnitTestCase
         } finally {
             remove_filter('buckaroo_trusted_proxies', $trust);
         }
+    }
+
+    /**
+     * The client IP in the request the SDK builds from the body of the processor.
+     */
+    private function sentClientIp(string $type): array
+    {
+        if ($type === 'idin') {
+            wp_set_current_user(self::factory()->user->create());
+            $gateway = new IdinGateway();
+            $gateway->issuer = 'BANKNL2Y';
+            $payload = new DataRequestPayload($gateway->newPaymentProcessorInstance('')->getBody());
+
+            return $payload->toArray()['clientIP'];
+        }
+
+        $order = wc_create_order();
+        $order->set_total('10.00');
+        $order->save();
+        $gateway = new IdealGateway();
+
+        $payload = $type === 'refund'
+            ? new RefundPayload((new AbstractRefundProcessor($gateway, new OrderDetails($order), 10.00, 'Test'))->getBody())
+            : new PayPayload($gateway->newPaymentProcessorInstance($order)->getBody());
+
+        return $payload->toArray()['clientIP'];
     }
 
     private function clientIp(): string
