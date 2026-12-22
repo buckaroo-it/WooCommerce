@@ -230,7 +230,7 @@ class IdinProcessor extends AbstractPaymentProcessor
             'cancelURL' => $this->get_return_url(),
             'pushURL' => $this->get_push_url(),
             'pushURLFailure' => $this->get_push_url(),
-            'clientIP' => $this->getIp(),
+            'clientIP' => $this->getRequestClientIp(),
             'issuer' => $this->gateway->issuer,
             'additionalParameters' => [
                 'idin_nonce' => $this->getVerificationNonce(),
