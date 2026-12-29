@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Buckaroo\Woocommerce\Gateways\Bancontact\BancontactGateway;
 use Buckaroo\Woocommerce\Gateways\CreditCard\CreditCardGateway;
 use Buckaroo\Woocommerce\Gateways\CreditCard\HostedFieldsController;
 
@@ -13,6 +14,8 @@ use Buckaroo\Woocommerce\Gateways\CreditCard\HostedFieldsController;
 class Test_HostedFieldsToken extends WP_UnitTestCase
 {
     private const OPTION = 'woocommerce_buckaroo_creditcard_settings';
+
+    private const BANCONTACT_OPTION = 'woocommerce_buckaroo_bancontactmrcash_settings';
 
     /** @var array<string, mixed> */
     private $server = [];
@@ -84,6 +87,7 @@ class Test_HostedFieldsToken extends WP_UnitTestCase
         WC()->session = $this->originalSession;
         wp_delete_post($this->productId, true);
         delete_option(self::OPTION);
+        delete_option(self::BANCONTACT_OPTION);
         delete_option('woocommerce_buckaroo_mastersettings_settings');
         WC()->payment_gateways()->init();
         $_SERVER = $this->server;
@@ -479,14 +483,111 @@ class Test_HostedFieldsToken extends WP_UnitTestCase
         $this->assertSame(200, $result['status']);
     }
 
+    public function test_bancontact_gets_a_token_with_its_own_credentials(): void
+    {
+        $this->configureBancontact([]);
+        $this->addToCart();
+        $this->useSession();
+
+        $result = $this->request('valid', BancontactGateway::GATEWAY_ID);
+
+        $this->assertSame(200, $result['status']);
+        $this->assertSame('token-1', $result['body']['access_token']);
+        $this->assertSame(
+            'Basic ' . base64_encode('bancontact-client-id-fixture:bancontact-client-secret-fixture'),
+            $this->authRequests[0]['headers']['Authorization']
+        );
+    }
+
+    public function test_bancontact_in_redirect_mode_keeps_the_uses_redirect_reply(): void
+    {
+        $this->configureBancontact(['bancontactmethod' => 'redirect']);
+        $this->addToCart();
+        $this->useSession();
+
+        $result = $this->request('valid', BancontactGateway::GATEWAY_ID);
+
+        $this->assertSame(['error' => 'uses_redirect'], $result['body']);
+        $this->assertCount(0, $this->authRequests);
+    }
+
+    public function test_disabled_bancontact_is_rejected(): void
+    {
+        $this->configureBancontact(['enabled' => 'no']);
+        $this->addToCart();
+        $this->useSession();
+
+        $result = $this->request('valid', BancontactGateway::GATEWAY_ID);
+
+        $this->assertSame(403, $result['status']);
+        $this->assertCount(0, $this->authRequests);
+    }
+
+    public function test_bancontact_without_credentials_does_not_use_the_card_credentials(): void
+    {
+        $this->configureBancontact(['hosted_fields_client_id' => '', 'hosted_fields_client_secret' => '']);
+        $this->addToCart();
+        $this->useSession();
+
+        $result = $this->request('valid', BancontactGateway::GATEWAY_ID);
+
+        $this->assertSame(503, $result['status']);
+        $this->assertCount(0, $this->authRequests);
+    }
+
+    public function test_other_gateways_cannot_request_a_token(): void
+    {
+        $this->addToCart();
+        $this->useSession();
+
+        $result = $this->request('valid', 'buckaroo_ideal');
+
+        $this->assertSame(['error' => 'uses_redirect'], $result['body']);
+        $this->assertCount(0, $this->authRequests);
+    }
+
+    public function test_card_and_bancontact_tokens_are_kept_apart(): void
+    {
+        $this->configureBancontact([]);
+        $this->addToCart();
+        $this->useSession();
+
+        $card = $this->request();
+        $bancontact = $this->request('valid', BancontactGateway::GATEWAY_ID);
+
+        $_POST = ['buckaroo_bancontactmrcash-encrypted-data' => 'hosted-fields-session-fixture'];
+        (new BancontactGateway())->validate_fields();
+
+        $cardAgain = $this->request();
+        $bancontactAgain = $this->request('valid', BancontactGateway::GATEWAY_ID);
+
+        $this->assertSame('token-1', $card['body']['access_token']);
+        $this->assertSame('token-2', $bancontact['body']['access_token']);
+        $this->assertSame('token-1', $cardAgain['body']['access_token']);
+        $this->assertSame('token-3', $bancontactAgain['body']['access_token']);
+    }
+
+    public function test_bancontact_token_url_names_the_gateway(): void
+    {
+        parse_str((string) wp_parse_url(HostedFieldsController::tokenUrl(BancontactGateway::GATEWAY_ID), PHP_URL_QUERY), $query);
+        parse_str((string) wp_parse_url(HostedFieldsController::tokenUrl(), PHP_URL_QUERY), $cardQuery);
+
+        $this->assertSame(BancontactGateway::GATEWAY_ID, $query['gateway']);
+        $this->assertNotEmpty($query['_wpnonce']);
+        $this->assertArrayNotHasKey('gateway', $cardQuery);
+    }
+
     public function test_endpoint_is_registered_for_the_wc_api_request(): void
     {
         $this->assertNotFalse(has_action('woocommerce_api_' . strtolower(HostedFieldsController::API_REQUEST)));
     }
 
-    private function request(?string $nonce = 'valid'): array
+    private function request(?string $nonce = 'valid', ?string $gateway = null): array
     {
         $_GET = [];
+        if ($gateway !== null) {
+            $_GET['gateway'] = $gateway;
+        }
         if ($nonce === 'valid') {
             $_GET['_wpnonce'] = wp_create_nonce(HostedFieldsController::NONCE_ACTION);
         } elseif ($nonce !== null) {
@@ -505,6 +606,18 @@ class Test_HostedFieldsToken extends WP_UnitTestCase
             'AllowedProvider' => ['visa', 'mastercard'],
             'hosted_fields_client_id' => 'client-id-fixture',
             'hosted_fields_client_secret' => 'client-secret-fixture',
+        ], $overrides));
+        WC()->payment_gateways()->init();
+    }
+
+    private function configureBancontact(array $overrides): void
+    {
+        update_option(self::BANCONTACT_OPTION, array_merge([
+            'enabled' => 'yes',
+            'mode' => 'test',
+            'bancontactmethod' => 'encrypt',
+            'hosted_fields_client_id' => 'bancontact-client-id-fixture',
+            'hosted_fields_client_secret' => 'bancontact-client-secret-fixture',
         ], $overrides));
         WC()->payment_gateways()->init();
     }

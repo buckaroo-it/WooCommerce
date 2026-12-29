@@ -93,7 +93,7 @@ class Test_LegacyPaymentMethods extends WP_UnitTestCase
         $card = $this->cardTitled($this->renderMainGrid(), self::LEGACY_TITLE);
 
         $this->assertNotNull($card, 'The enabled legacy method is listed on the main grid');
-        $this->assertStringContainsString($pillClass, $card);
+        $this->assertStringContainsString('class="bk-status-pill ' . $pillClass . '"', $card);
         $this->assertSame(1, $this->countCardsTitled($this->renderMainGrid(), 'Riverty'), 'The current Riverty method is still listed');
     }
 
@@ -123,7 +123,7 @@ class Test_LegacyPaymentMethods extends WP_UnitTestCase
         $card = $this->cardTitled($legacy, self::LEGACY_TITLE);
         $this->assertNotNull($card, 'The legacy section lists the legacy method');
         $this->assertStringContainsString('data-gateway_id="buckaroo_afterpay"', $card);
-        $this->assertStringContainsString($pillClass, $card);
+        $this->assertStringContainsString('class="bk-status-pill ' . $pillClass . '"', $card);
         $this->assertStringContainsString('wc-payment-gateway-method-toggle-enabled', $card, 'The enable toggle is shown');
         $this->assertStringContainsString('section=buckaroo_afterpay', $card, 'The settings link opens the legacy method');
         $this->assertSame(1, substr_count($legacy, 'buckaroo-gateway-list__card'), 'Only legacy methods are in the legacy section');

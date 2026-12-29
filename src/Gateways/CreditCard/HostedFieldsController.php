@@ -2,14 +2,16 @@
 
 namespace Buckaroo\Woocommerce\Gateways\CreditCard;
 
+use Buckaroo\Woocommerce\Gateways\Bancontact\BancontactGateway;
 use Buckaroo\Woocommerce\Services\Logger;
 
 /**
  * Hands out the Hosted Fields access token to the checkout.
  *
  * A token is only issued for a customer session with a non-empty cart, on a
- * checkout where the credit card gateway is available with Hosted Fields.
- * Tokens are kept in the customer session until shortly before they expire,
+ * checkout where the requested gateway is available with Hosted Fields. Each
+ * gateway uses its own client credentials. Tokens are kept in the customer
+ * session until shortly before they expire,
  * and the number of new tokens fetched from Buckaroo is limited per session
  * and per client address.
  */
@@ -29,6 +31,12 @@ class HostedFieldsController
     public const SESSION_TOKEN_KEY = 'buckaroo_hosted_fields_token';
 
     public const SESSION_RATE_KEY = 'buckaroo_hosted_fields_token_requests';
+
+    /** Gateways that can request a token, by the gateway id in the request. */
+    public const GATEWAYS = [
+        CreditCardGateway::GATEWAY_ID,
+        BancontactGateway::GATEWAY_ID,
+    ];
 
     /** Seconds before the real expiry at which the checkout is told to refresh. */
     public const EXPIRY_MARGIN = 30;
@@ -64,13 +72,14 @@ class HostedFieldsController
      * URL the checkout fetches the token from, honouring the site URL and
      * permalink settings.
      */
-    public static function tokenUrl(): string
+    public static function tokenUrl(string $gatewayId = CreditCardGateway::GATEWAY_ID): string
     {
-        return add_query_arg(
-            '_wpnonce',
-            wp_create_nonce(self::NONCE_ACTION),
-            WC()->api_request_url(self::API_REQUEST)
-        );
+        $args = ['_wpnonce' => wp_create_nonce(self::NONCE_ACTION)];
+        if ($gatewayId !== CreditCardGateway::GATEWAY_ID) {
+            $args['gateway'] = $gatewayId;
+        }
+
+        return add_query_arg($args, WC()->api_request_url(self::API_REQUEST));
     }
 
     /**
@@ -103,7 +112,7 @@ class HostedFieldsController
         }
 
         $available = WC()->payment_gateways()->get_available_payment_gateways();
-        if (! isset($available[CreditCardGateway::GATEWAY_ID])) {
+        if (! isset($available[$gateway->id])) {
             return self::notAvailable();
         }
 
@@ -116,7 +125,8 @@ class HostedFieldsController
         }
 
         $client = wp_hash($clientId);
-        $cached = $session->get(self::SESSION_TOKEN_KEY);
+        $tokenKey = self::sessionTokenKey($gateway->id);
+        $cached = $session->get($tokenKey);
         if (
             is_array($cached)
             && ($cached['client'] ?? null) === $client
@@ -136,7 +146,7 @@ class HostedFieldsController
             return self::failed(502);
         }
 
-        $session->set(self::SESSION_TOKEN_KEY, [
+        $session->set($tokenKey, [
             'client' => $client,
             'access_token' => $token['access_token'],
             'expires_at' => $token['expires_at'],
@@ -152,21 +162,43 @@ class HostedFieldsController
      *
      * @return void
      */
-    public static function forgetToken()
+    public static function forgetToken(string $gatewayId = CreditCardGateway::GATEWAY_ID)
     {
         $session = WC()->session;
+        $tokenKey = self::sessionTokenKey($gatewayId);
 
-        if ($session && $session->get(self::SESSION_TOKEN_KEY) !== null) {
-            $session->set(self::SESSION_TOKEN_KEY, null);
+        if ($session && $session->get($tokenKey) !== null) {
+            $session->set($tokenKey, null);
         }
     }
 
-    private static function gateway(): ?CreditCardGateway
+    /** Session key of a gateway's token; the card gateway keeps the original key. */
+    public static function sessionTokenKey(string $gatewayId): string
     {
-        $gateways = WC()->payment_gateways() ? WC()->payment_gateways()->payment_gateways() : [];
-        $gateway = $gateways[CreditCardGateway::GATEWAY_ID] ?? null;
+        return $gatewayId === CreditCardGateway::GATEWAY_ID
+            ? self::SESSION_TOKEN_KEY
+            : self::SESSION_TOKEN_KEY . '_' . $gatewayId;
+    }
 
-        return $gateway instanceof CreditCardGateway ? $gateway : null;
+    /**
+     * The gateway named in the request, the card gateway when none is named.
+     *
+     * @return (HostedFieldsGateway&\WC_Payment_Gateway)|null
+     */
+    private static function gateway(): ?HostedFieldsGateway
+    {
+        $gatewayId = isset($_GET['gateway']) && is_string($_GET['gateway'])
+            ? sanitize_key(wp_unslash($_GET['gateway']))
+            : CreditCardGateway::GATEWAY_ID;
+
+        if (! in_array($gatewayId, self::GATEWAYS, true)) {
+            return null;
+        }
+
+        $gateways = WC()->payment_gateways() ? WC()->payment_gateways()->payment_gateways() : [];
+        $gateway = $gateways[$gatewayId] ?? null;
+
+        return $gateway instanceof HostedFieldsGateway ? $gateway : null;
     }
 
     /**

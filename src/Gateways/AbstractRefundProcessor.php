@@ -86,7 +86,7 @@ class AbstractRefundProcessor extends AbstractProcessor
                 ],
 
                 'description' => $this->get_description(),
-                'clientIP' => $this->getIp(),
+                'clientIP' => $this->getRequestClientIp(),
             ]
         );
     }

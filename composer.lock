@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7af6518673e6731abe98b1a0aaee67db",
+    "content-hash": "4c8544a5728f79b1c6b4e916a34c32be",
     "packages": [
         {
             "name": "brick/math",
@@ -68,16 +68,16 @@
         },
         {
             "name": "buckaroo/sdk",
-            "version": "1.27.0",
+            "version": "1.27.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/buckaroo-it/BuckarooSDK_PHP.git",
-                "reference": "b87dfdf81285d2639156680f8f16fe394d835ce2"
+                "reference": "018fc1ae87af8e17e7637df0ad7fc4872413b52e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/buckaroo-it/BuckarooSDK_PHP/zipball/b87dfdf81285d2639156680f8f16fe394d835ce2",
-                "reference": "b87dfdf81285d2639156680f8f16fe394d835ce2",
+                "url": "https://api.github.com/repos/buckaroo-it/BuckarooSDK_PHP/zipball/018fc1ae87af8e17e7637df0ad7fc4872413b52e",
+                "reference": "018fc1ae87af8e17e7637df0ad7fc4872413b52e",
                 "shasum": ""
             },
             "require": {
@@ -119,9 +119,9 @@
             "description": "Buckaroo payment SDK",
             "support": {
                 "issues": "https://github.com/buckaroo-it/BuckarooSDK_PHP/issues",
-                "source": "https://github.com/buckaroo-it/BuckarooSDK_PHP/tree/1.27.0"
+                "source": "https://github.com/buckaroo-it/BuckarooSDK_PHP/tree/1.27.1"
             },
-            "time": "2026-11-25T15:20:08+00:00"
+            "time": "2026-12-21T09:46:59+00:00"
         },
         {
             "name": "composer/ca-bundle",

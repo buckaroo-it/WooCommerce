@@ -10,14 +10,14 @@ const HOSTED_FIELD_ERROR_IDS = ['cc-name-error', 'cc-number-error', 'cc-expiry-e
 // validation error inside it as WooCommerce renders it. The fields are siblings,
 // like the Block's own inputs, so its spacing between consecutive inputs applies.
 // The input only draws the field; the card iframe is mounted over it into the frame.
-function HostedField({ name, label, className = '' }) {
+export function HostedField({ name, label, className = '', prefix = 'cc' }) {
     return (
         <div className={`wc-block-components-text-input is-active buckaroo-hosted-field ${className}`.trim()}>
             <input type="text" className="buckaroo-hosted-field__input" tabIndex={-1} aria-hidden="true" readOnly />
-            <div id={`cc-${name}-wrapper`} className="buckaroo-hosted-field__frame" />
-            <label id={`cc-${name}-label`}>{label}</label>
+            <div id={`${prefix}-${name}-wrapper`} className="buckaroo-hosted-field__frame" />
+            <label id={`${prefix}-${name}-label`}>{label}</label>
             <div
-                id={`cc-${name}-error`}
+                id={`${prefix}-${name}-error`}
                 className="wc-block-components-validation-error buckaroo-hosted-field__error"
                 role="alert"
             />

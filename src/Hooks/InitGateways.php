@@ -10,14 +10,16 @@ use Buckaroo\Woocommerce\Gateways\Express\ExpressCheckoutRules;
 use Buckaroo\Woocommerce\Gateways\Express\ExpressPlacements;
 use Buckaroo\Woocommerce\Gateways\Idin\IdinController;
 use Buckaroo\Woocommerce\Gateways\Idin\IdinProcessor;
-use Buckaroo\Woocommerce\Gateways\PayByBank\PayByBankProcessor;
 use Buckaroo\Woocommerce\Gateways\BuckarooBlocks;
 use Buckaroo\Woocommerce\Gateways\BuckarooExpressBlocks;
+use Buckaroo\Woocommerce\Gateways\Bancontact\BancontactGateway;
 use Buckaroo\Woocommerce\Gateways\CreditCard\HostedFieldsController;
 use Buckaroo\Woocommerce\Gateways\PaypalExpress\PaypalExpressController;
+use Buckaroo\Woocommerce\PaymentProcessors\PushNotProcessedException;
 use Buckaroo\Woocommerce\PaymentProcessors\PushProcessor;
 use Buckaroo\Woocommerce\Services\CheckoutError;
 use Buckaroo\Woocommerce\Services\Helper;
+use Buckaroo\Woocommerce\Services\Logger;
 
 class InitGateways
 {
@@ -70,8 +72,29 @@ class InitGateways
 
     public function pushClassInit()
     {
-        (new PushProcessor())->handle();
+        $this->handlePush(new PushProcessor());
         exit;
+    }
+
+    /**
+     * Handle a push. A push that is not processed now gets a plain error status, so Buckaroo
+     * sends it again later.
+     *
+     * @return int|null The HTTP status sent for a push that was not processed, otherwise null.
+     */
+    public function handlePush(PushProcessor $processor): ?int
+    {
+        try {
+            $processor->handle();
+        } catch (PushNotProcessedException $exception) {
+            Logger::log('Push not processed (HTTP ' . $exception->getHttpStatus() . '): ' . $exception->getMessage());
+            status_header($exception->getHttpStatus());
+            echo esc_html($exception->getMessage());
+
+            return $exception->getHttpStatus();
+        }
+
+        return null;
     }
 
     public function idinProduct(): void
@@ -151,17 +174,11 @@ class InitGateways
                     'image_path' => $gateway->getIcon(),
                     'buckarooImagesUrl' => plugin_dir_url(BK_PLUGIN_FILE) . 'library/buckaroo_images/',
                     'genders' => Helper::getAllGendersForPaymentMethods(),
-                    'displayMode' => $gateway->get_option('displaymode'),
                     'hasFee' => $this->gatewayHasFee($gateway),
                     'available' => $gateway->isVisibleInCheckout(),
                     'testModeLabel' => $gateway->getTestModeLabel(),
                 ];
 
-                if ($gateway_id === 'buckaroo_paybybank') {
-                    $payment_method['payByBankIssuers'] = PayByBankProcessor::getIssuerList();
-                    $payment_method['payByBankSelectedIssuer'] = PayByBankProcessor::getActiveIssuerCode();
-                    $payment_method['lastPayByBankIssuer'] = PayByBankProcessor::getActiveIssuerCode();
-                }
                 if ($gateway_id === 'buckaroo_afterpaynew') {
                     $payment_method['customer_type'] = $gateway->customer_type;
                 }
@@ -174,6 +191,10 @@ class InitGateways
                     $payment_method['creditCardMethod'] = $gateway->get_option('creditcardmethod');
                     $payment_method['creditCardIsSecure'] = $this->getCredtCardIsSecure();
                     $payment_method['hostedFieldsTokenUrl'] = HostedFieldsController::tokenUrl();
+                }
+                if ($gateway_id === BancontactGateway::GATEWAY_ID) {
+                    $payment_method['usesHostedFields'] = $gateway->usesHostedFields();
+                    $payment_method['hostedFieldsTokenUrl'] = $gateway->usesHostedFields() ? HostedFieldsController::tokenUrl($gateway_id) : '';
                 }
 
                 if ($gateway_id === 'buckaroo_applepay') {

@@ -3006,3 +3006,14 @@ msgstr "Verzending naar dit adres is niet mogelijk"
 #: assets/js/googlepay/woocommerce.js:113 assets/js/dist/googlepay.js:1
 msgid "Unable to calculate Google Pay shipping."
 msgstr "Kan de verzendkosten voor Google Pay niet berekenen."
+
+#: src/Gateways/Bancontact/BancontactGateway.php:87
+msgid "Bancontact method"
+msgstr "Methode voor Bancontact"
+
+#: src/Gateways/Bancontact/BancontactGateway.php:88
+msgid ""
+"Redirect customers to Buckaroo, or let them enter their Bancontact card "
+"details directly in the checkout. Entering card details in the checkout "
+"requires SSL."
+msgstr "Stuur klanten door naar Buckaroo of laat ze hun Bancontact-kaartgegevens direct op de afrekenpagina invullen. Voor het invullen van kaartgegevens op de afrekenpagina is SSL nodig."

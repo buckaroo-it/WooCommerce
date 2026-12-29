@@ -53,9 +53,16 @@ class Test_PaymentReplyMatching extends TestCase
         return [
             'same currency' => ['EUR', null],
             'same currency, other case' => ['eur', null],
-            'no currency in the reply' => ['', null],
+            'no currency in a paid reply' => ['', 'currency'],
             'other currency' => ['USD', 'currency'],
         ];
+    }
+
+    public function test_a_reply_without_currency_matches_when_it_pays_nothing(): void
+    {
+        $order = $this->createPaymentOrder('live');
+
+        $this->assertNull(PushProcessor::replyMismatch($order, $this->reply($order, 'TX_ONE', '490', '')));
     }
 
     public function test_a_test_mode_reply_does_not_match_a_live_order(): void

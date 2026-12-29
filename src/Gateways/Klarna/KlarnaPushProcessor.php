@@ -8,6 +8,7 @@ use Buckaroo\Woocommerce\Order\OrderDetails;
 use Buckaroo\Woocommerce\Order\OrderMeta;
 use Buckaroo\Woocommerce\PaymentProcessors\Actions\CaptureResult;
 use Buckaroo\Woocommerce\ResponseParser\ResponseParser;
+use Buckaroo\Woocommerce\Services\Helper;
 use Buckaroo\Woocommerce\Services\NamedLock;
 use RuntimeException;
 use WC_Order;
@@ -59,6 +60,42 @@ class KlarnaPushProcessor
         return true;
     }
 
+    /**
+     * A reservation completes the order only when it covers the order total. A reservation
+     * push without an amount (or a zero amount) covers the order total.
+     */
+    private static function coversOrderTotal(WC_Order $order, ResponseParser $responseParser): bool
+    {
+        $amount = $responseParser->getAmount();
+        if ($amount === null || $amount <= 0) {
+            return true;
+        }
+
+        return Helper::roundAmount($amount) >= Helper::roundAmount($order->get_total('edit'));
+    }
+
+    /**
+     * Leave the order unpaid when the reservation is lower than the order total.
+     *
+     * @return array
+     */
+    private static function partialReservation(WC_Order $order, ResponseParser $responseParser): array
+    {
+        $order->add_order_note(
+            sprintf(
+                /* translators: 1: Reserved amount, 2: Order total. */
+                __('Klarna reserved %1$s, which is lower than the order total of %2$s. The order status was not changed.', 'wc-buckaroo-bpe-gateway'),
+                wc_price((float) $responseParser->getAmount()),
+                wc_price((float) $order->get_total('edit'))
+            )
+        );
+
+        return [
+            'transaction' => $responseParser->getDataRequest(),
+            'completed_order' => false,
+        ];
+    }
+
     public static function handleReservation($context, WC_Order $order, ResponseParser $responseParser)
     {
         if ($context !== null || in_array($order->get_status(), ['cancelled', 'refunded'], true)) {
@@ -66,6 +103,10 @@ class KlarnaPushProcessor
         }
 
         if ($responseParser->getServiceParameter('reservationNumber') !== null) {
+            if (! self::coversOrderTotal($order, $responseParser)) {
+                return self::partialReservation($order, $responseParser);
+            }
+
             $order->payment_complete($responseParser->getTransactionKey());
             $order->add_order_note(__('Payment successfully reserved.', 'wc-buckaroo-bpe-gateway'));
             $order->add_meta_data('buckaroo_is_reserved', 'yes', true);
@@ -90,6 +131,10 @@ class KlarnaPushProcessor
 
         if (self::isReservationPushHandled($order)) {
             return $context;
+        }
+
+        if (! self::coversOrderTotal($order, $responseParser)) {
+            return self::partialReservation($order, $responseParser);
         }
 
         $order->set_transaction_id($responseParser->getTransactionKey());
