@@ -22,7 +22,7 @@ jobs:
                     persist-credentials: false
 
             -   name: Set up Node
-                uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+                uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
                 with:
                     node-version-file: .nvmrc
                     cache: 'npm'
@@ -111,7 +111,7 @@ jobs:
 
             -   name: Commit rebuilt dist
                 if: steps.head.outputs.moved != 'true'
-                uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+                uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
                 with:
                     file_pattern: assets/js/dist
                     commit_message: 'chore: rebuild JS dist'
